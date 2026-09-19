@@ -1,6 +1,7 @@
 import {
   AlertTriangleIcon,
   ArrowRight,
+  ArrowRightLeft,
   BadgeCheck,
   BaggageClaim,
   Banknote,
@@ -8,7 +9,9 @@ import {
   Barcode,
   Bell,
   Boxes,
+  Calendar,
   ChartNoAxesCombined,
+  CheckCircle,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -161,6 +164,10 @@ const icons = {
   'package-search': PackageSearch,
   link: Link,
   'external-link': ExternalLink,
+  'check-circle': CheckCircle,
+  'arrow-left-right': ArrowRightLeft,
+  calendar:Calendar,
+
 }
 
 type AppIconName = keyof typeof icons
