@@ -14,51 +14,62 @@ type usePaginationProps = {
 
 const usePagination = ({ totalSize, perPageSize, currentPageSiblings, currentPage }: usePaginationProps) => {
   const { isMobile } = useScreenSize()
-  const paginationRange = useMemo(() => {
-    const totalPageCount = Math.ceil(totalSize / perPageSize)
-    const totalPageNumbers = isMobile ? 6 : currentPageSiblings + 5
 
-    // Case 1: If the number of pages is less than the page numbers
-    if (totalPageNumbers >= totalPageCount) {
+  const paginationRange = useMemo(() => {
+    if (totalSize <= 0 || perPageSize <= 0) {
+      return []
+    }
+
+    const totalPageCount = Math.ceil(totalSize / perPageSize)
+
+    // Keep mobile pagination compact.
+    const siblingCount = isMobile ? 1 : currentPageSiblings
+
+    // first + last + current + 2 ellipses + siblings on both sides
+    const totalPageNumbers = 2 * siblingCount + 5
+
+    // No ellipsis needed.
+    if (totalPageCount <= totalPageNumbers) {
       return range(1, totalPageCount)
     }
 
-    // Calculate siblings page to the left and right of active page
-    const leftSiblingIndex = Math.max(currentPage - currentPageSiblings, 1)
-    const rightSiblingIndex = Math.min(currentPage + currentPageSiblings, totalPageCount)
+    const leftSiblingIndex = Math.max(currentPage - siblingCount, 1)
 
-    // Determine whether to show Ellipsis
+    const rightSiblingIndex = Math.min(currentPage + siblingCount, totalPageCount)
+
     const showLeftEllipsis = leftSiblingIndex > 2
-    const showRightEllipsis = rightSiblingIndex < totalPageCount - 2
+    const showRightEllipsis = rightSiblingIndex < totalPageCount - 1
 
     const firstPageIndex = 1
     const lastPageIndex = totalPageCount
 
-    // Case 2: Only right ellipsis to be shown
+    // Near the beginning.
     if (!showLeftEllipsis && showRightEllipsis) {
-      const leftItemCount = isMobile ? 3 : 2 + 2 * currentPageSiblings
+      const leftItemCount = 3 + 2 * siblingCount
       const leftRange = range(1, leftItemCount)
 
-      return [...leftRange, ELLIPSIS, totalPageCount]
+      return [...leftRange, ELLIPSIS, lastPageIndex]
     }
 
-    // Case 3: Only left ellipsis to be shown
+    // Near the end.
     if (showLeftEllipsis && !showRightEllipsis) {
-      const rightItemCount = isMobile ? 3 : 2 + 2 * currentPageSiblings
+      const rightItemCount = 3 + 2 * siblingCount
+
       const rightRange = range(totalPageCount - rightItemCount + 1, totalPageCount)
+
       return [firstPageIndex, ELLIPSIS, ...rightRange]
     }
 
-    // Case 4: show both left and right ellipsis
+    // Somewhere in the middle.
     if (showLeftEllipsis && showRightEllipsis) {
       const middleRange = range(leftSiblingIndex, rightSiblingIndex)
+
       return [firstPageIndex, ELLIPSIS, ...middleRange, ELLIPSIS, lastPageIndex]
     }
 
-    // A small page count can fall between the ellipsis cases above. Always
-    // return the complete range rather than leaving consumers with undefined.
     return range(firstPageIndex, lastPageIndex)
   }, [totalSize, perPageSize, currentPageSiblings, currentPage, isMobile])
+
   return paginationRange
 }
 

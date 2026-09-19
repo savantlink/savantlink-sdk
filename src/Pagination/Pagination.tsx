@@ -44,9 +44,13 @@ const Pagination = ({
     return null
   }
 
-  const lastPage = paginationRange[paginationRange.length - 1]
   const skip = (currentPage - 1) * perPageSize
-  const range = `${skip + 1} - ${currentPage * perPageSize}`
+  const start = skip + 1
+  const end = Math.min(currentPage * perPageSize, totalSize)
+
+  const range = `${start} - ${end}`
+
+  const totalPageCount = Math.ceil(totalSize / perPageSize)
 
   return (
     <nav role="navigation" aria-label="pagination" className={clsx(styles.pagination, className)} {...props}>
@@ -95,7 +99,7 @@ const Pagination = ({
         <li>
           <button
             className={clsx(styles.item, styles.navigation)}
-            disabled={currentPage === lastPage}
+            disabled={currentPage >= totalPageCount}
             onClick={() => onPageChange(currentPage + 1)}
           >
             <span className={styles.text}>{nextText}</span>
