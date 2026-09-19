@@ -1,6 +1,6 @@
 import { ComponentMeta, ComponentStory } from '@storybook/react'
 
-import DateInput from './DateInput'
+import DateInput from '.'
 
 export default {
   title: 'Atoms/DateInput',

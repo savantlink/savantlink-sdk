@@ -104,6 +104,42 @@ const Template: ComponentStory<typeof Table> = (args) => {
       age: 70,
       accountNumber: 2978639873,
     },
+    {
+      id: 7,
+      userId: 'fuller',
+      name: 'John Fuller',
+      email: 'john@example.com',
+      role: 'Admin',
+      age: 70,
+      accountNumber: 2978639873,
+    },
+    {
+      id: 8,
+      userId: 'sarah',
+      name: 'Sarah Smith',
+      email: 'jane@example.com',
+      role: 'User',
+      age: 70,
+      accountNumber: 2978639873,
+    },
+    {
+      id: 9,
+      userId: 'johnson',
+      name: 'Sarkl Johnson',
+      email: 'alice@example.com',
+      role: 'User',
+      age: 70,
+      accountNumber: 2978639873,
+    },
+    {
+      id: 10,
+      userId: 'johnson',
+      name: 'Sarkl Johnson',
+      email: 'alice@example.com',
+      role: 'User',
+      age: 70,
+      accountNumber: 2978639873,
+    },
   ]
 
   const handleSort = (key: string) => {
