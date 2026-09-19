@@ -45,7 +45,7 @@ const usePagination = ({ totalSize, perPageSize, currentPageSiblings, currentPag
 
     // Near the beginning.
     if (!showLeftEllipsis && showRightEllipsis) {
-      const leftItemCount = 3 + 2 * siblingCount
+      const leftItemCount = isMobile ? 3 : 3 + 2 * siblingCount
       const leftRange = range(1, leftItemCount)
 
       return [...leftRange, ELLIPSIS, lastPageIndex]
@@ -53,7 +53,7 @@ const usePagination = ({ totalSize, perPageSize, currentPageSiblings, currentPag
 
     // Near the end.
     if (showLeftEllipsis && !showRightEllipsis) {
-      const rightItemCount = 3 + 2 * siblingCount
+      const rightItemCount = isMobile ? 3 : 3 + 2 * siblingCount
 
       const rightRange = range(totalPageCount - rightItemCount + 1, totalPageCount)
 

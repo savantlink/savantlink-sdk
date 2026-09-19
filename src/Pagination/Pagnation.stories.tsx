@@ -31,7 +31,7 @@ const Template: ComponentStory<typeof Pagination> = (args) => {
 export const Default = Template.bind({});
 
 Default.args = {
-  totalSize: 100,
+  totalSize: 980,
   perPageSize: 10,
   currentPageSiblings: 2,
   currentPage: 1,

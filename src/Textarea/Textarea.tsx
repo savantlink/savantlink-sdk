@@ -22,7 +22,7 @@ const Textarea: FC<TextareaProps> = ({
   onChange,
   rows = 4,
   disabled = false,
-  required = true,
+  required = false,
   className,
   error,
   isError,
