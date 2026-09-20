@@ -1,9 +1,11 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { clsx } from 'clsx'
-import { ChevronLeft, ChevronRight, Database as DataIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, DatabaseX as DataIcon } from 'lucide-react'
 
 import styles from './Table.module.scss'
+
+import Typography from '@/Typography'
 
 interface ColumnProps<T> {
   key: string
@@ -110,9 +112,9 @@ const Table = <T,>({
   if (data.length === 0) {
     return (
       <div className={clsx(styles.emptyState, className)}>
-        <DataIcon className={styles.emptyStateIcon} />
-        <h3 className={styles.emptyStateTitle}>{title}</h3>
-        <p className={styles.emptyStateDescription}>{description}</p>
+        <DataIcon size={40} className={styles.emptyStateIcon} />
+        <Typography variant="h5" className={styles.emptyStateTitle}>{title}</Typography>
+        <Typography className={styles.emptyStateDescription}>{description}</Typography>
         {cTA && <div className={styles.emptyStateCta}>{cTA}</div>}
       </div>
     )
@@ -132,7 +134,7 @@ const Table = <T,>({
       {rowSelection && (
         <div className={styles.selectionToolbar}>
           {selectAllCheckbox()}
-          <span aria-live="polite">{selectedKeys.size} selected</span>
+          <Typography aria-live="polite">{selectedKeys.size} selected</Typography>
           {rowSelection.renderActions?.([...selectedKeys])}
         </div>
       )}

@@ -137,18 +137,16 @@
   width: max-content;
   height: max-content;
   margin-bottom: 1rem;
-  color: var(--color-primary-lightest);
+  color: var(--color-primary);
+  stroke-width: 1px;
 }
 
 .emptyStateTitle {
-  font-size: 1.5rem;
-  font-weight: bold;
+  margin-bottom: 8px;
   color: var(--color-gray-dark);
 }
 
 .emptyStateDescription {
-  margin-bottom: 1rem;
-  font-size: 1rem;
   color: var(--color-gray);
 }
 
@@ -184,7 +182,7 @@
   margin: 0;
   vertical-align: middle;
   cursor: pointer;
-  accent-color: var(--color-primary-lightest);
+  accent-color: var(--color-primary);
 
   &:disabled {
     cursor: not-allowed;
@@ -198,7 +196,7 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  padding: 12px;
+  padding: 12px 0 12px 14px;
   background-color: var(--color-light);
   border-top: 1px solid var(--color-gray-light);
 }

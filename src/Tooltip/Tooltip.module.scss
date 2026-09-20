@@ -46,7 +46,7 @@
   z-index: var(--z-ds-layer-floating);
   width: max-content; // Ensure the tooltip expands to fit its content
   min-width: 120px; // Optional: Set a minimum width for the tooltip
-  max-width: 300px; // Limit the maximum width of the tooltip
+  max-width: 250px; // Limit the maximum width of the tooltip
   padding: 8px;
   font-size: 14px;
   color: var(--color-light); // Default text color
