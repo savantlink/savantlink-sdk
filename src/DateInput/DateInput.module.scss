@@ -20,12 +20,12 @@
 .input {
   box-sizing: border-box;
   width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
+  height: 3rem;
+  padding: 0 .75rem;
   font: inherit;
   color: var(--color-gray-darker);
   background: var(--color-light);
-  border: 1px solid var(--color-gray-light);
+  border: 1px solid var(--color-primary-lighter);
   border-radius: 6px;
   outline: none;
   transition:

@@ -4,7 +4,6 @@
   position: relative;
   display: flex;
   gap: 12px;
-  align-items: center;
   min-height: 32px;
   cursor: pointer;
 
@@ -44,6 +43,15 @@
 
   &.danger {
     --toggle-active-color: var(--color-danger);
+  }
+}
+
+.textGroup {
+  margin-top: -3px !important;
+
+  .description {
+    margin-top: 4px;
+    color: var(--color-gray-dark);
   }
 }
 

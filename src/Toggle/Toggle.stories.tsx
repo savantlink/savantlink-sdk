@@ -12,7 +12,7 @@ const Template: ComponentStory<typeof Toggle> = (args) => <Toggle {...args} />
 
 // Default story
 export const Default = Template.bind({})
-Default.args = { checked: true }
+Default.args = { checked: true, label: "Default Toggle", description: "This is the default toggle component in default state." }
 
 // Template for a gallery of Toggle variations
 const GalleryTemplate: ComponentStory<typeof Toggle> = (args) => (
