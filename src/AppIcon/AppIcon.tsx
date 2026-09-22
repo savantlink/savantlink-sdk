@@ -10,12 +10,14 @@ import {
   Bell,
   Boxes,
   Calendar,
+  ChartNoAxesColumnIncreasingIcon,
   ChartNoAxesCombined,
   CheckCircle,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  CircleCheck,
   CircleDivide,
   CircleDollarSign,
   CircleHelp,
@@ -78,6 +80,7 @@ import {
   Users,
   Vault,
   Wallet,
+  WalletCards,
   X,
 } from 'lucide-react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
@@ -166,8 +169,11 @@ const icons = {
   'external-link': ExternalLink,
   'check-circle': CheckCircle,
   'arrow-left-right': ArrowRightLeft,
-  calendar:Calendar,
-
+  calendar: Calendar,
+  'clock-3': Clock3,
+  'chart-no-axes': ChartNoAxesColumnIncreasingIcon,
+  'circle-check': CircleCheck,
+  'wallet-cards': WalletCards,
 }
 
 type AppIconName = keyof typeof icons
