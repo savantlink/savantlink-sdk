@@ -7,6 +7,22 @@
   min-height: 32px;
   cursor: pointer;
 
+  &.disabled {
+    cursor: not-allowed;
+
+    .toggle {
+      cursor: not-allowed;
+    }
+
+    input:checked + .toggle {
+      background: color-mix(in srgb, var(--toggle-active-color) 55%, var(--color-gray-light));
+    }
+
+    .textGroup {
+      cursor: not-allowed;
+    }
+  }
+
   input {
     position: absolute;
     opacity: 0;
