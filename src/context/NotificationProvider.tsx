@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 //   useReadNotification,
 // } from "@/hooks/apis/notifications";
 
-import type { Notification } from '@/hooks/use-notification-stream'
+import type { Notification, NotificationAuthClient } from '@/hooks/use-notification-stream'
 import useNotificationStream from '@/hooks/use-notification-stream'
 import useSound from '@/hooks/use-sound'
 
@@ -23,6 +23,7 @@ export type NotificationContextValue = {
 export type NotificationProviderProps = {
   children: ReactNode
   baseAPIUrl: string
+  authClient?: NotificationAuthClient
   notificationsData: Notification[]
   markNotificationAsRead: (id: string) => void
   markAllNotificationsAsRead: () => void
@@ -36,6 +37,7 @@ export const NotificationProvider = ({
   markNotificationAsRead,
   markAllNotificationsAsRead,
   baseAPIUrl,
+  authClient = 'dashboard',
 }: NotificationProviderProps) => {
   /**
    * Notifications received during the current SSE session.
@@ -70,6 +72,7 @@ export const NotificationProvider = ({
 
   const { isConnected } = useNotificationStream({
     baseAPIUrl,
+    authClient,
     onNotification: handleNotification,
   })
 

@@ -9,15 +9,23 @@ export type Notification = {
   createdAt: string
 }
 
+export type NotificationAuthClient = 'dashboard' | 'pos' | 'platform'
+
 type UseNotificationStreamOptions = {
+  authClient?: NotificationAuthClient
   baseAPIUrl: string
   onNotification: (notification: Notification) => void
   enabled?: boolean
 }
 
-const useNotificationStream = ({ baseAPIUrl, enabled = true, onNotification }: UseNotificationStreamOptions) => {
+const useNotificationStream = ({
+  baseAPIUrl,
+  authClient = 'dashboard',
+  enabled = true,
+  onNotification,
+}: UseNotificationStreamOptions) => {
   return useSSE<Notification>({
-    url: `${baseAPIUrl}/api/v1/notifications/stream`,
+    url: `${baseAPIUrl}/api/v1/notifications/stream?authClient=${encodeURIComponent(authClient)}`,
 
     event: 'notification',
 
