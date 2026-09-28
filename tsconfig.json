@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
+    "rootDir": "./src",
     "jsx": "react-jsx",
     "module": "esnext",
     "skipLibCheck": true,
@@ -22,6 +23,6 @@
     "target": "ES2015",
     "types": ["node"]
   },
-  "include": ["custom.d.ts", "src", "assets"],
+  "include": ["custom.d.ts", "src"],
   "exclude": ["node_modules", "src/**/*.test.ts", "src/**/*.test.tsx", "**/*.stories.*"]
 }
