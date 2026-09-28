@@ -35,3 +35,4 @@ export type { NumberKeypadProps } from './keypad'
 
 export * from './hooks'
 export * from './services'
+export * from './context'
