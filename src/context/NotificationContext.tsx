@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
@@ -17,15 +16,15 @@ export type NotificationContextValue = {
   readAllNotifications: () => void
 }
 
-const NotificationContext = createContext<NotificationContextValue | undefined>(undefined)
-
 export type NotificationProviderProps = {
   children: ReactNode
   baseAPIUrl: string
   notificationsData: Notification[]
-  markNotificationAsRead: any
-  markAllNotificationsAsRead: any
+  markNotificationAsRead: (id: string) => void
+  markAllNotificationsAsRead: () => void
 }
+
+const NotificationContext = createContext<NotificationContextValue | undefined>(undefined)
 
 export const NotificationProvider = ({
   children,
