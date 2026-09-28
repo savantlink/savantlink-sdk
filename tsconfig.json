@@ -13,6 +13,8 @@
     "declaration": true,
     "noEmit": true,
     "forceConsistentCasingInFileNames": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": false,
     "paths": {
       "@/*": ["./src/*"]
     },

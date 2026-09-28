@@ -32,6 +32,6 @@ export { default as DateInput } from './DateInput'
 export type { TabItem, TabsProps } from './Tabs'
 export { NumberKeypad } from './keypad'
 export type { NumberKeypadProps } from './keypad'
+
 export * from './hooks'
 export * from './services'
-export * from './context'

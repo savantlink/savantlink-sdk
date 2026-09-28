@@ -1,5 +1,3 @@
-'use client'
-
 import { useSSE } from './use-sse'
 
 export type Notification = {
