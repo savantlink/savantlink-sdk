@@ -9,19 +9,17 @@ import { initializeNotificationSound, playNotificationSound } from '../../assets
 import { useNotificationStream } from '@/hooks'
 import { Notification } from '@/hooks/use-notification-stream'
 
-
-type NotificationContextValue = {
+export type NotificationContextValue = {
   notifications: Notification[]
   unreadCount: number
   isConnected: boolean
-
   readNotification: (id: string) => void
   readAllNotifications: () => void
 }
 
 const NotificationContext = createContext<NotificationContextValue | undefined>(undefined)
 
-type NotificationProviderProps = {
+export type NotificationProviderProps = {
   children: ReactNode
   baseAPIUrl: string
   notificationsData: Notification[]
