@@ -21,16 +21,14 @@
   box-sizing: border-box;
   width: 100%;
   height: 3rem;
-  padding: 0 .75rem;
+  padding: 0 22px 0 10px;
   font: inherit;
   color: var(--color-gray-darker);
   background: var(--color-light);
   border: 1px solid var(--color-primary-lighter);
   border-radius: 6px;
   outline: none;
-  transition:
-    border-color .2s ease,
-    box-shadow .2s ease;
+  transition: border-color .2s ease, box-shadow .2s ease;
 
   &:hover:not(:disabled) {
     border-color: var(--color-gray);
@@ -38,9 +36,7 @@
 
   &:focus {
     border-color: var(--color-primary);
-    box-shadow:
-      0 0 0 2px
-      color-mix(in srgb, var(--color-primary) 10%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 10%, transparent);
   }
 
   &:disabled {
@@ -54,9 +50,7 @@
 
   &:focus {
     border-color: var(--color-danger);
-    box-shadow:
-      0 0 0 2px
-      color-mix(in srgb, var(--color-danger) 10%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-danger) 10%, transparent);
   }
 }
 
@@ -65,14 +59,12 @@
 
   &:focus {
     border-color: var(--color-success);
-    box-shadow:
-      0 0 0 2px
-      color-mix(in srgb, var(--color-success) 10%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-success) 10%, transparent);
   }
 }
 
 .dateInput {
-  padding-right: 44px;
+  // padding-right: 22px;
 
   // Hide Chrome/Safari's native calendar icon since
   // we're rendering our own.
@@ -102,7 +94,7 @@
 .datePickerButton {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 6px;
   z-index: 2;
   display: flex;
   align-items: center;
@@ -124,5 +116,42 @@
     border-radius: 4px;
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
+  }
+}
+
+.rangeTrigger {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  cursor: pointer;
+
+  svg {
+    flex: none;
+    color: var(--color-gray-darker);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.rangeTriggerEmpty {
+  color: var(--color-gray);
+}
+
+.hiddenDateInputs {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
   }
 }

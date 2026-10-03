@@ -5,7 +5,15 @@ import { CalendarDays } from 'lucide-react'
 
 import styles from './DateInput.module.scss'
 
-type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'children' | 'type'> & {
+type DateRangeValue = {
+  startDate: string
+  endDate: string
+}
+
+type DateInputProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'children' | 'type' | 'value' | 'defaultValue' | 'onChange'
+> & {
   label?: string | ReactNode
   hint?: string
   errorMessage?: string
@@ -19,6 +27,34 @@ type DateInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'children' | '
   errorClassName?: string
   required?: boolean
   placeholder?: string
+
+  mode?: 'single' | 'range'
+
+  // Single date
+  value?: string
+  defaultValue?: string
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void
+
+  // Date range
+  startDate?: string
+  endDate?: string
+  defaultStartDate?: string
+  defaultEndDate?: string
+  onRangeChange?: (value: DateRangeValue) => void
+}
+
+const formatDisplayDate = (date: string) => {
+  if (!date) return ''
+
+  const parsedDate = new Date(`${date}T00:00:00`)
+
+  if (Number.isNaN(parsedDate.getTime())) return date
+
+  return parsedDate.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
 }
 
 const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
@@ -38,16 +74,33 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       errorClassName,
       required = false,
       placeholder = 'Select date',
+      mode = 'single',
+
       value,
       defaultValue,
       onChange,
+
+      startDate,
+      endDate,
+      defaultStartDate = '',
+      defaultEndDate = '',
+      onRangeChange,
+
+      min,
+      max,
+      disabled,
       ...props
     },
     forwardedRef
   ) => {
     const inputRef = useRef<HTMLInputElement>(null)
+    const endInputRef = useRef<HTMLInputElement>(null)
 
-    const [internalValue, setInternalValue] = useState(defaultValue?.toString() ?? '')
+    const [internalValue, setInternalValue] = useState(defaultValue ?? '')
+
+    const [internalStartDate, setInternalStartDate] = useState(defaultStartDate)
+
+    const [internalEndDate, setInternalEndDate] = useState(defaultEndDate)
 
     const setInputRef = (node: HTMLInputElement | null) => {
       inputRef.current = node
@@ -59,9 +112,17 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       }
     }
 
-    const currentValue = value !== undefined ? value.toString() : internalValue
+    const currentValue = value !== undefined ? value : internalValue
 
-    const hasValue = currentValue.length > 0
+    const currentStartDate = startDate !== undefined ? startDate : internalStartDate
+
+    const currentEndDate = endDate !== undefined ? endDate : internalEndDate
+
+    const hasSingleValue = currentValue.length > 0
+
+    const hasRangeValue = currentStartDate.length > 0 || currentEndDate.length > 0
+
+    const hasCompleteRange = currentStartDate.length > 0 && currentEndDate.length > 0
 
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
       if (value === undefined) {
@@ -71,14 +132,10 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       onChange?.(event)
     }
 
-    type InputWithPicker = HTMLInputElement & {
-      showPicker?: () => void
-    }
+    const openPicker = (element: HTMLInputElement | null = inputRef.current) => {
+      const input = element as InputWithPicker | null
 
-    const openPicker = () => {
-      const input = inputRef.current as InputWithPicker | null
-
-      if (!input) return
+      if (!input || disabled) return
 
       input.focus()
 
@@ -87,6 +144,137 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       } else {
         input.click()
       }
+    }
+
+    const handleStartDateChange = (event: ChangeEvent<HTMLInputElement>) => {
+      const newStartDate = event.target.value
+
+      if (startDate === undefined) {
+        setInternalStartDate(newStartDate)
+      }
+
+      let nextEndDate = currentEndDate
+
+      // Reset end date if it is now before the start date.
+      if (nextEndDate && newStartDate && nextEndDate < newStartDate) {
+        nextEndDate = ''
+
+        if (endDate === undefined) {
+          setInternalEndDate('')
+        }
+      }
+
+      onRangeChange?.({
+        startDate: newStartDate,
+        endDate: nextEndDate,
+      })
+
+      // Automatically open end-date picker after selecting start date.
+      if (newStartDate) {
+        requestAnimationFrame(() => {
+          openPicker(endInputRef.current)
+        })
+      }
+    }
+
+    const handleEndDateChange = (event: ChangeEvent<HTMLInputElement>) => {
+      const newEndDate = event.target.value
+
+      if (endDate === undefined) {
+        setInternalEndDate(newEndDate)
+      }
+
+      onRangeChange?.({
+        startDate: currentStartDate,
+        endDate: newEndDate,
+      })
+    }
+
+    type InputWithPicker = HTMLInputElement & {
+      showPicker?: () => void
+    }
+
+    const openRangePicker = () => {
+      if (!currentStartDate) {
+        openPicker(inputRef.current)
+        return
+      }
+
+      openPicker(endInputRef.current)
+    }
+
+    const rangeDisplayValue = hasCompleteRange
+      ? `${formatDisplayDate(currentStartDate)} - ${formatDisplayDate(currentEndDate)}`
+      : currentStartDate
+      ? `${formatDisplayDate(currentStartDate)} - Select end date`
+      : ''
+
+    if (mode === 'range') {
+      return (
+        <div title={tooltip} className={clsx(styles.inputWrapper, className)}>
+          {label && (
+            <label htmlFor={`${id}-start`} className={clsx(styles.label, labelClassName)}>
+              {label}
+
+              {required && <span className="asterick">*</span>}
+            </label>
+          )}
+
+          <div className={styles.inputContainer}>
+            <button
+              type="button"
+              disabled={disabled}
+              className={clsx(styles.input, styles.rangeTrigger, inputClassName, {
+                [styles.rangeTriggerEmpty]: !hasRangeValue,
+                [styles.inputError]: isError,
+                [styles.inputSuccess]: isSuccess && !isError,
+              })}
+              onClick={openRangePicker}
+              aria-invalid={isError}
+            >
+              <span>{rangeDisplayValue || placeholder}</span>
+
+              <CalendarDays size={16} />
+            </button>
+
+            <div className={styles.hiddenDateInputs}>
+              <input
+                {...props}
+                id={`${id}-start`}
+                ref={setInputRef}
+                type="date"
+                value={currentStartDate}
+                min={min}
+                max={max}
+                disabled={disabled}
+                required={required}
+                onChange={handleStartDateChange}
+                tabIndex={-1}
+                aria-label="Start date"
+              />
+
+              <input
+                {...props}
+                id={`${id}-end`}
+                ref={endInputRef}
+                type="date"
+                value={currentEndDate}
+                min={currentStartDate || min}
+                max={max}
+                disabled={disabled}
+                required={required}
+                onChange={handleEndDateChange}
+                tabIndex={-1}
+                aria-label="End date"
+              />
+            </div>
+          </div>
+
+          {isError && <span className={clsx('error', errorClassName)}>{errorMessage}</span>}
+
+          {hint && <span className={clsx('hint', hintClassName)}>{hint}</span>}
+        </div>
+      )
     }
 
     return (
@@ -100,27 +288,35 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         )}
 
         <div className={styles.inputContainer}>
-          {!hasValue && <span className={styles.datePlaceholder}>{placeholder}</span>}
+          {!hasSingleValue && <span className={styles.datePlaceholder}>{placeholder}</span>}
 
           <input
             {...props}
             id={id}
             ref={setInputRef}
             type="date"
-            value={value}
-            defaultValue={defaultValue}
+            value={currentValue}
+            min={min}
+            max={max}
+            disabled={disabled}
             onChange={handleChange}
             required={required}
             aria-invalid={isError}
             className={clsx(styles.input, styles.dateInput, inputClassName, {
-              [styles.dateInputEmpty]: !hasValue,
+              [styles.dateInputEmpty]: !hasSingleValue,
               [styles.inputError]: isError,
               [styles.inputSuccess]: isSuccess && !isError,
             })}
           />
 
-          <button type="button" className={styles.datePickerButton} onClick={openPicker} aria-label="Open calendar">
-            <CalendarDays size={18} />
+          <button
+            type="button"
+            disabled={disabled}
+            className={styles.datePickerButton}
+            onClick={() => openPicker()}
+            aria-label="Open calendar"
+          >
+            <CalendarDays size={16} />
           </button>
         </div>
 
@@ -135,4 +331,5 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
 DateInput.displayName = 'DateInput'
 
 export default DateInput
-export type { DateInputProps }
+
+export type { DateInputProps, DateRangeValue }

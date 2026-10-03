@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { ComponentMeta, ComponentStory } from '@storybook/react'
 
 import DateInput from '.'
@@ -8,7 +10,7 @@ export default {
   parameters: {
     docs: {
       description: {
-        component: 'Date input component with calendar picker support',
+        component: 'Date input component with single date and date range picker support',
       },
     },
   },
@@ -43,6 +45,10 @@ export default {
     required: {
       type: 'boolean',
     },
+    mode: {
+      control: 'select',
+      options: ['single', 'range'],
+    },
     min: {
       type: 'string',
       description: 'Minimum selectable date in YYYY-MM-DD format',
@@ -50,6 +56,14 @@ export default {
     max: {
       type: 'string',
       description: 'Maximum selectable date in YYYY-MM-DD format',
+    },
+    startDate: {
+      type: 'string',
+      description: 'Start date for range mode in YYYY-MM-DD format',
+    },
+    endDate: {
+      type: 'string',
+      description: 'End date for range mode in YYYY-MM-DD format',
     },
   },
 } as ComponentMeta<typeof DateInput>
@@ -87,9 +101,21 @@ Disabled.args = {
   disabled: true,
 }
 
-export const WithDateRange = Template.bind({})
-WithDateRange.args = {
-  min: '2026-09-01',
-  max: '2026-09-30',
-  hint: 'Select a date between 1 Sep and 30 Sep 2026',
+export const WithDateRange = () => {
+  const [range, setRange] = useState({
+    startDate: '2026-09-01',
+    endDate: '2026-09-30',
+  })
+
+  return (
+    <DateInput
+      id="date-range"
+      label="Date Range"
+      mode="range"
+      startDate={range.startDate}
+      endDate={range.endDate}
+      onRangeChange={setRange}
+      placeholder="Select date range"
+    />
+  )
 }
