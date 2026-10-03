@@ -36,112 +36,6 @@ const emptyState = {
 const Template: ComponentStory<typeof Table> = (args) => {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null)
 
-  const columns: ColumnProps<User>[] = [
-    { key: 'id', header: 'S/N', sortable: true },
-    { key: 'name', header: 'Name', sortable: true },
-    { key: 'userId', header: 'User Id', sortable: true },
-    { key: 'email', header: 'Email' },
-    { key: 'role', header: 'Role', sortable: true },
-    {
-      key: 'actions',
-      header: 'Actions',
-      render: (user: { name: string }) => <button onClick={() => alert(`Edit ${user.name}`)}>Edit</button>,
-    },
-  ]
-
-  const data: User[] = [
-    {
-      id: 1,
-      userId: 'john',
-      name: 'John Doe',
-      email: 'john@example.com',
-      role: 'Admin',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 2,
-      userId: 'jane',
-      name: 'Jane Smith',
-      email: 'jane@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 3,
-      userId: 'alice',
-      name: 'Alice Johnson',
-      email: 'alice@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 4,
-      userId: 'fuller',
-      name: 'John Fuller',
-      email: 'john@example.com',
-      role: 'Admin',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 5,
-      userId: 'sarah',
-      name: 'Sarah Smith',
-      email: 'jane@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 6,
-      userId: 'johnson',
-      name: 'Sarkl Johnson',
-      email: 'alice@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 7,
-      userId: 'fuller',
-      name: 'John Fuller',
-      email: 'john@example.com',
-      role: 'Admin',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 8,
-      userId: 'sarah',
-      name: 'Sarah Smith',
-      email: 'jane@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 9,
-      userId: 'johnson',
-      name: 'Sarkl Johnson',
-      email: 'alice@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-    {
-      id: 10,
-      userId: 'johnson',
-      name: 'Sarkl Johnson',
-      email: 'alice@example.com',
-      role: 'User',
-      age: 70,
-      accountNumber: 2978639873,
-    },
-  ]
-
   const handleSort = (key: string) => {
     let direction: 'asc' | 'desc' = 'asc'
     if (sortConfig?.key === key && sortConfig.direction === 'asc') {
@@ -150,26 +44,7 @@ const Template: ComponentStory<typeof Table> = (args) => {
     setSortConfig({ key, direction })
   }
 
-  const sortedData = sortConfig
-    ? [...data].sort((a, b) => {
-        const aValue = a[sortConfig.key as keyof User]
-        const bValue = b[sortConfig.key as keyof User]
-        if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1
-        if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1
-        return 0
-      })
-    : data
-
-  return (
-    <Table
-      columns={columns}
-      data={sortedData}
-      sortConfig={sortConfig || undefined}
-      onSort={handleSort}
-      emptyState={emptyState}
-      {...args}
-    />
-  )
+  return <Table sortConfig={sortConfig || undefined} onSort={handleSort} {...args} />
 }
 
 export const Default = Template.bind({})
@@ -286,7 +161,10 @@ export const BulkSelection = () => {
 
   return (
     <Table
-      columns={[{ key: 'name', header: 'Product' }, { key: 'status', header: 'Status' }]}
+      columns={[
+        { key: 'name', header: 'Product' },
+        { key: 'status', header: 'Status' },
+      ]}
       data={products}
       emptyState={{}}
       stickyFirstColumn
@@ -297,9 +175,15 @@ export const BulkSelection = () => {
         onChange: setSelectedRowKeys,
         renderActions: (keys) => (
           <>
-            <Button disabled={!keys.length} onClick={() => alert(`Publish: ${keys.join(', ')}`)}>Publish</Button>
-            <Button disabled={!keys.length} onClick={() => alert(`Unpublish: ${keys.join(', ')}`)}>Unpublish</Button>
-            <Button disabled={!keys.length} onClick={() => alert(`Delete: ${keys.join(', ')}`)}>Delete</Button>
+            <Button disabled={!keys.length} onClick={() => alert(`Publish: ${keys.join(', ')}`)}>
+              Publish
+            </Button>
+            <Button disabled={!keys.length} onClick={() => alert(`Unpublish: ${keys.join(', ')}`)}>
+              Unpublish
+            </Button>
+            <Button disabled={!keys.length} onClick={() => alert(`Delete: ${keys.join(', ')}`)}>
+              Delete
+            </Button>
           </>
         ),
       }}
