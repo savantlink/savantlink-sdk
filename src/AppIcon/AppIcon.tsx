@@ -9,6 +9,7 @@ import {
   Barcode,
   Bell,
   Boxes,
+  BriefcaseBusiness,
   Calendar,
   ChartNoAxesColumnIncreasingIcon,
   ChartNoAxesCombined,
@@ -81,6 +82,7 @@ import {
   Vault,
   Wallet,
   WalletCards,
+  Wrench,
   X,
 } from 'lucide-react'
 import type { LucideIcon, LucideProps } from 'lucide-react'
@@ -92,6 +94,7 @@ const icons = {
   analytics: ChartNoAxesCombined,
   average: CircleDivide,
   bank: Landmark,
+  'breifcase-plus': BriefcaseBusiness,
   'banknote-arrow-up': BanknoteArrowUp,
   barcode: Barcode,
   boxes: Boxes,
@@ -161,6 +164,7 @@ const icons = {
   trophy: TrophyIcon,
   'user-circle': CircleUserRound,
   wallet: Wallet,
+  wrench: Wrench,
   warning: TriangleAlert,
   'alert-triangle-icon': AlertTriangleIcon,
   'shield-check': ShieldCheck,
