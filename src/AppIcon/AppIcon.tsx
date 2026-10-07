@@ -8,6 +8,7 @@ import {
   BanknoteArrowUp,
   Barcode,
   Bell,
+  BookOpenCheck,
   Boxes,
   BriefcaseBusiness,
   Calendar,
@@ -33,9 +34,11 @@ import {
   Ellipsis,
   ExternalLink,
   File,
+  FileBarChart2,
   FileSpreadsheet,
   FileText,
   FolderOpen,
+  Gift,
   Globe2,
   GlobeCheck,
   Handbag,
@@ -178,6 +181,9 @@ const icons = {
   'chart-no-axes': ChartNoAxesColumnIncreasingIcon,
   'circle-check': CircleCheck,
   'wallet-cards': WalletCards,
+  "gift": Gift,
+  "file-bar-chart": FileBarChart2,
+  "book-open-check": BookOpenCheck,
 }
 
 type AppIconName = keyof typeof icons
