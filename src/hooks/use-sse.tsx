@@ -8,6 +8,7 @@ type UseSSEOptions<T> = {
   enabled?: boolean
   withCredentials?: boolean
 
+  additionalEvents?: Record<string, (data: unknown) => void>
   onMessage: (data: T) => void
 
   onOpen?: () => void
@@ -21,16 +22,25 @@ export const useSSE = <T,>({
   enabled = true,
   withCredentials = true,
   onMessage,
+  additionalEvents,
   onOpen,
   onConnected,
   onError,
 }: UseSSEOptions<T>) => {
   const [status, setStatus] = useState<SSEStatus>('idle')
 
+  const additionalEventsRef = useRef(additionalEvents)
+  const additionalEventNames = Object.keys(additionalEvents ?? {})
+    .sort()
+    .join(',')
   const onMessageRef = useRef(onMessage)
   const onOpenRef = useRef(onOpen)
   const onConnectedRef = useRef(onConnected)
   const onErrorRef = useRef(onError)
+
+  useEffect(() => {
+    additionalEventsRef.current = additionalEvents
+  }, [additionalEvents])
 
   useEffect(() => {
     onMessageRef.current = onMessage
@@ -122,6 +132,20 @@ export const useSSE = <T,>({
       eventSource.addEventListener(event, handleCustomMessage)
     }
 
+    const customListeners = additionalEventNames
+      .split(',')
+      .filter(Boolean)
+      .map((name) => {
+        const listener = (event: Event) => {
+          try {
+            additionalEventsRef.current?.[name]?.(JSON.parse((event as MessageEvent<string>).data))
+          } catch {
+            /* Ignore malformed stream events. */
+          }
+        }
+        eventSource.addEventListener(name, listener)
+        return { name, listener }
+      })
     eventSource.addEventListener('error', handleError)
 
     return () => {
@@ -137,11 +161,12 @@ export const useSSE = <T,>({
 
       eventSource.removeEventListener('error', handleError)
 
+      customListeners.forEach(({ name, listener }) => eventSource.removeEventListener(name, listener))
       eventSource.close()
 
       setStatus('idle')
     }
-  }, [url, event, enabled, withCredentials])
+  }, [url, event, enabled, withCredentials, additionalEventNames])
 
   return {
     status,

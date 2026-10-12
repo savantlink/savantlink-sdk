@@ -24,6 +24,7 @@ export type NotificationProviderProps = {
   children: ReactNode
   baseAPIUrl: string
   authClient?: NotificationAuthClient
+  streamEvents?: Record<string, (data: unknown) => void>
   notificationsData: Notification[]
   markNotificationAsRead: (id: string) => void
   markAllNotificationsAsRead: () => void
@@ -38,6 +39,7 @@ export const NotificationProvider = ({
   markAllNotificationsAsRead,
   baseAPIUrl,
   authClient = 'dashboard',
+  streamEvents,
 }: NotificationProviderProps) => {
   /**
    * Notifications received during the current SSE session.
@@ -74,6 +76,7 @@ export const NotificationProvider = ({
     baseAPIUrl,
     authClient,
     onNotification: handleNotification,
+    additionalEvents: streamEvents,
   })
 
   /**

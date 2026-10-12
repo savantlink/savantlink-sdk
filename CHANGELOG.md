@@ -14,6 +14,7 @@ Types of changes are:
 
 ## Unreleased
 ### Added
+- Allow named application events on the existing notification stream through `NotificationProvider.streamEvents`, without opening extra SSE connections.
 - Added opt-in controlled `Table.rowSelection` with stable row keys, current-page select-all, mixed selection, disabled rows, and a bulk-action footer.
 - New Components `Toggle` & `Date Input`
 

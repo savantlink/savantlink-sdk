@@ -16,6 +16,7 @@ type UseNotificationStreamOptions = {
   baseAPIUrl: string
   onNotification: (notification: Notification) => void
   enabled?: boolean
+  additionalEvents?: Record<string, (data: unknown) => void>
 }
 
 const useNotificationStream = ({
@@ -23,6 +24,7 @@ const useNotificationStream = ({
   authClient = 'dashboard',
   enabled = true,
   onNotification,
+  additionalEvents,
 }: UseNotificationStreamOptions) => {
   return useSSE<Notification>({
     url: `${baseAPIUrl}/api/v1/notifications/stream?authClient=${encodeURIComponent(authClient)}`,
@@ -34,6 +36,7 @@ const useNotificationStream = ({
     withCredentials: true,
 
     onMessage: onNotification,
+    additionalEvents,
 
     onOpen: () => {
       // console.log("Notification SSE request opened");

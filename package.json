@@ -33,7 +33,8 @@
     "storybook": "start-storybook -p 6006 -s public",
     "storybook:build": "build-storybook -s public",
     "test": "jest",
-    "prepublishOnly": "yarn lint:fix && yarn build"
+    "prepublishOnly": "yarn lint:fix && yarn build",
+    "test:notification-stream": "node --test test/use-sse.test.cjs"
   },
   "peerDependencies": {
     "react": "19.0.0",
