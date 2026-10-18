@@ -14,6 +14,7 @@ Types of changes are:
 
 ## Unreleased
 ### Added
+- Added `CurrencyInput` with currency prefixes, editable decimal formatting, caret preservation, raw form values, validation, and React Hook Form/Zod stories.
 - Added `circle-power`, `circle-user`, `clock-4`, `lock-closed`, and `user-cog` icons for the Hazel POS terminal.
 - Expanded `AppIcon` with platform administration, contact, payment, delivery, and healthcare icons used by the Hazel platform and online store.
 - Allow named application events on the existing notification stream through `NotificationProvider.streamEvents`, without opening extra SSE connections.
