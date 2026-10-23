@@ -23,6 +23,7 @@ Types of changes are:
 - New Components `Toggle` & `Date Input`
 
 ### Fixed
+- `DateInput` range mode: clicking a field that already has a range now reopens the start-date picker, so earlier dates can be chosen. Previously it opened the end-date picker, which cannot go before the current start date.
 - Pagination bugs
 
 ## 2.2.0 - 2026-09-01

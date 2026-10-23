@@ -194,13 +194,15 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
       showPicker?: () => void
     }
 
+    // Start a new range from its first date. Only a range waiting for its end date continues with the
+    // end picker, whose minimum is the start date, so earlier dates stay reachable.
     const openRangePicker = () => {
-      if (!currentStartDate) {
-        openPicker(inputRef.current)
+      if (currentStartDate && !currentEndDate) {
+        openPicker(endInputRef.current)
         return
       }
 
-      openPicker(endInputRef.current)
+      openPicker(inputRef.current)
     }
 
     const rangeDisplayValue = hasCompleteRange
