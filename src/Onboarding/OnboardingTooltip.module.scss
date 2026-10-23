@@ -10,7 +10,7 @@
   background: var(--color-light);
   border-radius: 12px;
   box-shadow: 0 16px 40px rgb(var(--color-black-rgb) / 18%);
-  animation: tooltip-enter 0.18s ease-out;
+  animation: tooltip-enter .18s ease-out;
 }
 
 .header {
@@ -42,7 +42,7 @@
   height: 100%;
   background: var(--color-primary);
   border-radius: inherit;
-  transition: width 0.2s ease;
+  transition: width .2s ease;
 }
 
 .title {
@@ -70,7 +70,7 @@
 }
 
 // Joyride paints the overlay through an SVG fill attribute, which cannot read design tokens.
-:global([class~='react-joyride__spotlight']) path:not([fill='none']) {
+:global([class~="react-joyride__spotlight"]) path:not([fill="none"]) {
   fill: rgb(var(--color-black-rgb) / 55%);
 }
 
@@ -92,7 +92,7 @@
   }
 
   .progressFill,
-  :global([class~='react-joyride__spotlight']) path {
+  :global([class~="react-joyride__spotlight"]) path {
     transition: none !important;
   }
 }
