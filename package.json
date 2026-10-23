@@ -48,7 +48,8 @@
   "dependencies": {
     "clsx": "1.2.1",
     "decimal.js-light": "2.5.1",
-    "lucide-react": "1.27.0"
+    "lucide-react": "1.27.0",
+    "react-joyride": "3.2.0"
   },
   "devDependencies": {
     "@rollup/plugin-alias": "4.0.3",

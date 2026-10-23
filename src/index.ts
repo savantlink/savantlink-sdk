@@ -33,6 +33,32 @@ export { default as Tabs, useTabs } from './Tabs'
 export { default as DateInput } from './DateInput'
 export type { TabItem, TabsProps } from './Tabs'
 export { NumberKeypad } from './keypad'
+export {
+  OnboardingProvider,
+  OnboardingTour,
+  useOnboarding,
+  useOnboardingSection,
+  findTourForPath,
+  findTourTarget,
+  getProgressUpdate,
+  isOnTourPage,
+  isPageBusy,
+  matchesTourPath,
+  mergeProgress,
+  shouldAutoStart,
+} from './Onboarding'
+export type {
+  OnboardingContextValue,
+  OnboardingProviderProps,
+  OnboardingMode,
+  OnboardingOutcome,
+  OnboardingPlacement,
+  OnboardingProgress,
+  OnboardingProgressPayload,
+  OnboardingStatus,
+  OnboardingStepDefinition,
+  OnboardingTourDefinition,
+} from './Onboarding'
 export type { NumberKeypadProps } from './keypad'
 
 export * from './hooks'

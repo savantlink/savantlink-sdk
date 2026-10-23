@@ -14,6 +14,7 @@ Types of changes are:
 
 ## Unreleased
 ### Added
+- Added `OnboardingProvider`, `useOnboarding`, `useOnboardingSection` and `OnboardingTour` for spotlight tours (react-joyride 3) shared by the Hazel dashboard and POS. Apps supply the tours, scope, permissions and progress API; progress is cached per user and synced when the connection returns.
 - Added `CurrencyInput` with currency prefixes, editable decimal formatting, caret preservation, raw form values, validation, and React Hook Form/Zod stories.
 - Added `circle-power`, `circle-user`, `clock-4`, `lock-closed`, and `user-cog` icons for the Hazel POS terminal.
 - Expanded `AppIcon` with platform administration, contact, payment, delivery, and healthcare icons used by the Hazel platform and online store.
