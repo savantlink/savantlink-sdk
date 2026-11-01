@@ -25,6 +25,8 @@ interface SelectProps {
   searchPlaceholder?: string
   noOptionsMessage?: string
   onSearch?: (query: string) => void
+  /** Set to false when `onSearch` searches on the server: the options are then shown as given, not re-filtered by label. */
+  filterOptions?: boolean
   leadingIcon?: ReactNode
 }
 
@@ -45,6 +47,7 @@ const Select: FC<SelectProps> = ({
   searchPlaceholder = 'Search options',
   noOptionsMessage = 'No options found',
   onSearch,
+  filterOptions = true,
   leadingIcon,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -71,9 +74,10 @@ const Select: FC<SelectProps> = ({
     }
   }, [isOpen])
 
-  const filteredOptions = searchable
-    ? options.filter((option) => String(option.label).toLowerCase().includes(searchQuery.trim().toLowerCase()))
-    : options
+  const filteredOptions =
+    searchable && filterOptions
+      ? options.filter((option) => String(option.label).toLowerCase().includes(searchQuery.trim().toLowerCase()))
+      : options
 
   const handleSelect = (selectedValue: string) => {
     if (disabled || readOnly) return
