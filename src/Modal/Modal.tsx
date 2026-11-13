@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 
 import styles from './Modal.module.scss'
 
+import AppIcon from '@/AppIcon'
 import useScrollLock from '@/hooks/use-scroll-lock'
 
 interface ModalProps {
@@ -45,8 +46,8 @@ const Modal: FC<ModalProps> = ({
       <div className={clsx(styles.modalContent, className)} onClick={(e) => e.stopPropagation()}>
         {children}
         {showDefaultClose && (
-          <button className={styles.modalClose} onClick={onClose}>
-            &times;
+          <button type="button" className={styles.modalClose} onClick={onClose} aria-label="Close modal">
+            <AppIcon name="close" size={24} />
           </button>
         )}
       </div>

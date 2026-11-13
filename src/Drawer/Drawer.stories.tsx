@@ -25,6 +25,10 @@ const meta: ComponentMeta<typeof Drawer> = {
       control: 'text',
       description: 'Content inside the drawer',
     },
+    showDefaultClose: {
+      control: 'boolean',
+      description: 'Shows the default close button',
+    },
   },
 }
 
@@ -48,6 +52,7 @@ RightDrawer.args = {
   onClose: () => console.log('Drawer closed'),
   position: 'right',
   children: 'This is a right drawer.',
+  showDefaultClose: true,
 }
 
 export const TopDrawer = Template.bind({})
