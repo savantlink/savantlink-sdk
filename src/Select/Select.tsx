@@ -3,8 +3,11 @@ import { FC, KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from
 
 import { clsx } from 'clsx'
 import { ChevronDown } from 'lucide-react'
+import { createPortal } from 'react-dom'
 
 import styles from './Select.module.scss'
+
+import useAnchoredPosition from '@/hooks/use-anchored-position'
 
 type SelectOptions = string | number | null
 
@@ -56,11 +59,17 @@ const Select: FC<SelectProps> = ({
   const [focusedIndex, setFocusedIndex] = useState<number>(-1)
   const [searchQuery, setSearchQuery] = useState('')
   const selectRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const isListOpen = isOpen && !disabled && !readOnly
+  const panelPosition = useAnchoredPosition(isListOpen, triggerRef, panelRef, { gap: 6, maxHeight: 240 })
+  // The list is portaled, so "inside the select" covers both the field and the list
+  const isInside = (node: EventTarget | null) =>
+    !!node && (!!selectRef.current?.contains(node as Node) || !!panelRef.current?.contains(node as Node))
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (selectRef.current && !selectRef.current.contains(event.target as Node)) {
+      if (!isInside(event.target)) {
         setIsOpen(false)
       }
     }
@@ -110,6 +119,13 @@ const Select: FC<SelectProps> = ({
         setIsOpen(false)
         triggerRef.current?.focus()
         break
+      case 'Tab':
+        // Tabbing from the portaled search would leave the page order, so continue from the trigger instead
+        if (isOpen) {
+          setIsOpen(false)
+          if (e.currentTarget !== triggerRef.current) triggerRef.current?.focus()
+        }
+        break
       case 'ArrowDown':
         e.preventDefault()
         if (!isOpen) setIsOpen(true)
@@ -133,7 +149,7 @@ const Select: FC<SelectProps> = ({
         [styles.selectReadOnly]: readOnly,
       })}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node)) setIsOpen(false)
+        if (!isInside(event.relatedTarget)) setIsOpen(false)
       }}
       ref={selectRef}
     >
@@ -177,56 +193,65 @@ const Select: FC<SelectProps> = ({
           </span>
         )}
       </button>
-      {isOpen && !disabled && !readOnly && (
-        <div className={styles.selectDropdown}>
-          {searchable && (
-            <input
-              className={styles.selectSearch}
-              type="search"
-              value={searchQuery}
-              placeholder={searchPlaceholder}
-              aria-label={searchPlaceholder}
-              aria-controls={`${id}-list`}
-              aria-activedescendant={focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined}
-              autoFocus
-              onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => {
-                if (event.key !== ' ') handleKeyDown(event)
-              }}
-              onChange={(event) => {
-                const query = event.target.value
-                setSearchQuery(query)
-                onSearch?.(query)
-                setFocusedIndex(-1)
-              }}
-            />
-          )}
+      {isListOpen &&
+        createPortal(
           <div
-            role="listbox"
-            id={`${id}-list`}
-            aria-label={ariaLabel || (typeof label === 'string' ? label : placeholder)}
+            ref={panelRef}
+            className={styles.selectDropdown}
+            style={panelPosition}
+            onBlur={(event) => {
+              if (!isInside(event.relatedTarget)) setIsOpen(false)
+            }}
           >
-            {filteredOptions.map((option, index) => (
-              <div
-                id={`${id}-option-${index}`}
-                key={option.value}
-                className={clsx(styles.selectOption, {
-                  [styles.selectOptionSelected]: isSelected(option.value),
-                  [styles.selectOptionFocused]: index === focusedIndex,
-                })}
-                onClick={() => handleSelect(option.value)}
-                role="option"
-                aria-selected={isSelected(option.value)}
-                tabIndex={-1}
-                onMouseDown={(event) => event.preventDefault()}
-              >
-                {option.label}
-              </div>
-            ))}
-          </div>
-          {filteredOptions.length === 0 && <div className={styles.selectEmpty}>{noOptionsMessage}</div>}
-        </div>
-      )}
+            {searchable && (
+              <input
+                className={styles.selectSearch}
+                type="search"
+                value={searchQuery}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                aria-controls={`${id}-list`}
+                aria-activedescendant={focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined}
+                autoFocus
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => {
+                  if (event.key !== ' ') handleKeyDown(event)
+                }}
+                onChange={(event) => {
+                  const query = event.target.value
+                  setSearchQuery(query)
+                  onSearch?.(query)
+                  setFocusedIndex(-1)
+                }}
+              />
+            )}
+            <div
+              role="listbox"
+              id={`${id}-list`}
+              aria-label={ariaLabel || (typeof label === 'string' ? label : placeholder)}
+            >
+              {filteredOptions.map((option, index) => (
+                <div
+                  id={`${id}-option-${index}`}
+                  key={option.value}
+                  className={clsx(styles.selectOption, {
+                    [styles.selectOptionSelected]: isSelected(option.value),
+                    [styles.selectOptionFocused]: index === focusedIndex,
+                  })}
+                  onClick={() => handleSelect(option.value)}
+                  role="option"
+                  aria-selected={isSelected(option.value)}
+                  tabIndex={-1}
+                  onMouseDown={(event) => event.preventDefault()}
+                >
+                  {option.label}
+                </div>
+              ))}
+            </div>
+            {filteredOptions.length === 0 && <div className={styles.selectEmpty}>{noOptionsMessage}</div>}
+          </div>,
+          document.body
+        )}
       {isError && (
         <span id={`${id}-error`} className="error">
           {errorMessage}

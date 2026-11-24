@@ -45,8 +45,17 @@ const Dropdown: FC<DropdownProps> = ({ options, control, onChange, isFullWidth, 
 
     const width = Math.min(Math.max(minWidth, rect.width), window.innerWidth - viewportPadding * 2)
 
+    // A menuClassName min-width can render the menu wider than `width`, so align by its rendered width
+    const renderedWidth = Math.min(
+      Math.max(width, menuRef.current?.offsetWidth ?? 0),
+      window.innerWidth - viewportPadding * 2
+    )
+
     // Keep menu horizontally inside viewport
-    const left = Math.max(viewportPadding, Math.min(rect.right - width, window.innerWidth - width - viewportPadding))
+    const left = Math.max(
+      viewportPadding,
+      Math.min(rect.right - renderedWidth, window.innerWidth - renderedWidth - viewportPadding)
+    )
 
     const menuHeight = menuRef.current?.offsetHeight ?? 0
 

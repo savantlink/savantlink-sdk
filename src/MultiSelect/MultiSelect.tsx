@@ -8,6 +8,7 @@ import { createPortal } from 'react-dom'
 import styles from './MultiSelect.module.scss'
 
 import Button from '@/Button'
+import useAnchoredPosition from '@/hooks/use-anchored-position'
 import Input from '@/Input'
 
 export type MultiSelectValue = string | number
@@ -70,7 +71,6 @@ const MultiSelect = <T extends MultiSelectValue>({
   const id = useId()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [position, setPosition] = useState({ left: 0, top: 0, width: 0, maxHeight: 320 })
   const root = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const panel = useRef<HTMLDivElement>(null)
@@ -107,22 +107,10 @@ const MultiSelect = <T extends MultiSelectValue>({
   const toggle = (item: T) =>
     emit(selected.includes(item) ? selected.filter((current) => current !== item) : [...selected, item])
 
+  const position = useAnchoredPosition(open && !locked, root, panel, { maxHeight: 360 })
+
   useEffect(() => {
     if (!open || locked) return
-    const place = () => {
-      const rect = root.current?.getBoundingClientRect()
-      if (!rect) return
-      const below = window.innerHeight - rect.bottom - 12
-      const above = rect.top - 12
-      const height = Math.max(0, Math.min(360, Math.max(below, above)))
-      const down = below >= Math.min(280, above)
-      setPosition({
-        left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8)),
-        top: down ? rect.bottom + 4 : Math.max(8, rect.top - height - 4),
-        width: Math.min(rect.width, window.innerWidth - 16),
-        maxHeight: down ? Math.max(0, Math.min(360, below)) : height,
-      })
-    }
     const outside = (event: Event) => {
       if (!root.current?.contains(event.target as Node) && !panel.current?.contains(event.target as Node)) {
         setOpen(false)
@@ -141,19 +129,14 @@ const MultiSelect = <T extends MultiSelectValue>({
         trigger.current?.focus()
       }
     }
-    place()
     panel.current?.querySelector<HTMLElement>('input:not(:disabled), button:not(:disabled)')?.focus()
     document.addEventListener('mousedown', outside)
     document.addEventListener('focusin', outside)
     document.addEventListener('keydown', escape, true)
-    window.addEventListener('resize', place)
-    window.addEventListener('scroll', place, true)
     return () => {
       document.removeEventListener('mousedown', outside)
       document.removeEventListener('focusin', outside)
       document.removeEventListener('keydown', escape, true)
-      window.removeEventListener('resize', place)
-      window.removeEventListener('scroll', place, true)
     }
   }, [open, locked])
 

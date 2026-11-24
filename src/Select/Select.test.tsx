@@ -76,3 +76,51 @@ test('Escape works from search and errors retain unique associations while open'
   expect(first).toHaveFocus()
   expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 })
+
+const placeTrigger = (top: number) =>
+  jest.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    top,
+    bottom: top + 42,
+    left: 16,
+    right: 216,
+    width: 200,
+    height: 42,
+    x: 16,
+    y: top,
+    toJSON: () => ({}),
+  })
+
+test.each([
+  ['below the trigger when there is room', 100, { top: '148px' }],
+  ['above the trigger near the bottom of the viewport', window.innerHeight - 60, { bottom: '66px' }],
+])('the list opens %s, outside clipping containers', (_, top, expected) => {
+  const rect = placeTrigger(top)
+  const { container } = render(
+    <div style={{ overflow: 'hidden' }}>
+      <Select label="Reason" options={options} onChange={jest.fn()} />
+    </div>
+  )
+  fireEvent.click(screen.getByRole('combobox', { name: 'Reason' }))
+  const panel = screen.getByRole('listbox').parentElement as HTMLElement
+  expect(container).not.toContainElement(panel)
+  expect(panel).toHaveStyle({ left: '16px', width: '200px', ...expected })
+  rect.mockRestore()
+})
+
+test('Tab from the portaled search closes the list and continues from the trigger', () => {
+  render(<Select label="Reason" searchable options={options} onChange={jest.fn()} />)
+  const trigger = screen.getByRole('combobox', { name: 'Reason' })
+  fireEvent.click(trigger)
+  fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Tab' })
+  expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+  expect(trigger).toHaveFocus()
+})
+
+test('choosing an option from the portaled list selects it', () => {
+  const onChange = jest.fn()
+  render(<Select label="Reason" options={options} onChange={onChange} />)
+  fireEvent.click(screen.getByRole('combobox', { name: 'Reason' }))
+  fireEvent.mouseDown(screen.getByRole('option', { name: 'Eva Water 50cl' }))
+  fireEvent.click(screen.getByRole('option', { name: 'Eva Water 50cl' }))
+  expect(onChange).toHaveBeenCalledWith('eva-50cl')
+})

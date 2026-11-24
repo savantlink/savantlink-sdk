@@ -247,7 +247,8 @@ test('keeps popover inside the right viewport edge and opens above a low trigger
   })
   open()
   const panel = screen.getByRole('group')
-  expect(Number.parseFloat(panel.style.top)).toBeLessThan(700)
+  expect(panel.style.top).toBe('')
+  expect(window.innerHeight - Number.parseFloat(panel.style.bottom)).toBeLessThan(700)
   expect(Number.parseFloat(panel.style.left) + Number.parseFloat(panel.style.width)).toBeLessThanOrEqual(
     window.innerWidth - 8
   )
