@@ -236,7 +236,13 @@ test('page-size selection is opt-in and sends size and reset page in a single ca
   )
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
   view.rerender(
-    <Pagination {...props} currentPage={350} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} showPageSize />
+    <Pagination
+      {...props}
+      currentPage={350}
+      onPageChange={onPageChange}
+      onPageSizeChange={onPageSizeChange}
+      showPageSize
+    />
   )
   fireEvent.click(screen.getByRole('combobox', { name: 'Rows per page' }))
   await act(async () => {
@@ -277,4 +283,30 @@ test('invalid page sizes and totals never yield NaN, infinity or a negative visi
   for (const perPageSize of [0, -1, NaN, Infinity, 1.5])
     expect(getPaginationState({ ...props, perPageSize }).totalPages).toBe(0)
   expect(getPaginationState({ ...props, currentPage: -2 }).page).toBe(1)
+})
+
+test('tablet pagination reduces the window and keyboard focus cannot leave an open dialog', () => {
+  const previousWidth = window.innerWidth
+  window.innerWidth = 900
+  const view = render(<Pagination {...props} currentPage={350} onPageChange={jest.fn()} />)
+  expect(screen.queryByRole('button', { name: 'Page 348', exact: true })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Page 349', exact: true })).toBeInTheDocument()
+  openJump()
+  screen.getByRole('button', { name: 'Next page' }).focus()
+  fireEvent.keyDown(document, { key: 'Tab' })
+  expect(screen.getByRole('textbox', { name: 'Page number' })).toHaveFocus()
+  view.unmount()
+  window.innerWidth = previousWidth
+})
+
+test('a consumer can cancel navigation after a failed save without losing the jump draft', async () => {
+  render(<Pagination {...props} onPageChange={async () => false} />)
+  openJump()
+  enterPage('350')
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Go to page' }))
+  })
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Page number' })).toHaveValue('350')
+  expect(screen.getByRole('button', { name: 'Go to page' })).toBeEnabled()
 })

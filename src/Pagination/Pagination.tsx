@@ -80,7 +80,7 @@ const Pagination = ({
       setPending(true)
       setNavigationError('')
       try {
-        await action()
+        if ((await action()) === false) return false
         return true
       } catch {
         setNavigationError('Unable to change page. Please try again.')
@@ -146,8 +146,10 @@ const Pagination = ({
       const target = returnFocus.current
       if (target?.isConnected && !target.disabled) target.focus()
       else {
-        const active = navigation?.querySelector<HTMLButtonElement>('[aria-current="page"]')
-        if (active && !active.disabled) active.focus()
+        const active = Array.from(navigation?.querySelectorAll<HTMLButtonElement>('[aria-current="page"]') ?? []).find(
+          (button) => !button.disabled && button.getClientRects().length > 0
+        )
+        if (active) active.focus()
         else navigation?.focus()
       }
     }
@@ -218,6 +220,7 @@ const Pagination = ({
           className={clsx(styles.control, styles.pageIndicator)}
           aria-label={`Jump to page, page ${formatNumber(totalPages ? page : 0)} of ${formatNumber(totalPages)}`}
           aria-haspopup="dialog"
+          aria-current={totalPages ? 'page' : undefined}
           aria-expanded={jumpOpen}
           aria-controls={jumpOpen ? `${id}-dialog` : undefined}
           disabled={busy || totalPages < 2}
@@ -239,6 +242,8 @@ const Pagination = ({
                   className={styles.control}
                   aria-label="Jump to page"
                   aria-haspopup="dialog"
+                  aria-expanded={jumpOpen}
+                  aria-controls={jumpOpen ? `${id}-dialog` : undefined}
                   disabled={busy}
                   onClick={(event: MouseEvent<HTMLButtonElement>) => openJump(event.currentTarget)}
                 >
@@ -254,6 +259,9 @@ const Pagination = ({
                     value === page ? ` of ${formatNumber(totalPages)}, jump to page` : ''
                   }`}
                   aria-current={value === page ? 'page' : undefined}
+                  aria-haspopup={value === page ? 'dialog' : undefined}
+                  aria-expanded={value === page ? jumpOpen : undefined}
+                  aria-controls={value === page && jumpOpen ? `${id}-dialog` : undefined}
                   disabled={busy || totalPages < 2}
                   onClick={(event: MouseEvent<HTMLButtonElement>) =>
                     value === page ? openJump(event.currentTarget) : changePage(Number(value))

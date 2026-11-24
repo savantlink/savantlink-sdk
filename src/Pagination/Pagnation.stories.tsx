@@ -11,7 +11,9 @@ export default {
 
 const Template: ComponentStory<typeof Pagination> = (args) => {
   const [state, setState] = useState({ page: args.currentPage, size: args.perPageSize })
-  useEffect(() => { setState({ page: args.currentPage, size: args.perPageSize }) }, [args.currentPage, args.perPageSize])
+  useEffect(() => {
+    setState({ page: args.currentPage, size: args.perPageSize })
+  }, [args.currentPage, args.perPageSize])
   return (
     <Pagination
       {...args}
@@ -19,7 +21,7 @@ const Template: ComponentStory<typeof Pagination> = (args) => {
       perPageSize={state.size}
       onPageChange={(page) => {
         setState((previous) => ({ ...previous, page }))
-        return args.onPageChange(page)
+        return args.onPageChange?.(page)
       }}
       onPageSizeChange={(size, page) => {
         setState({ size, page })

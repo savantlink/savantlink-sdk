@@ -176,3 +176,5 @@ parameters in these callbacks while preserving other parameters. Page-size selec
 no existing default size changes. Callbacks may return a promise: controls stay busy until it
 settles, and a rejected navigation keeps the jump dialog open for retry. A stale page beyond the
 new total is clamped once through `onPageChange` after loading finishes.
+Consumers that already display save errors may return `false` to cancel a requested page change
+without closing the dialog or showing a second error message.
