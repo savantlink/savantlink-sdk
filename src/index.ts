@@ -65,3 +65,6 @@ export type { NumberKeypadProps } from './keypad'
 export * from './hooks'
 export * from './services'
 export * from './context'
+
+export { default as MultiSelect } from './MultiSelect'
+export type { MultiSelectOption, MultiSelectProps, MultiSelectValue } from './MultiSelect'

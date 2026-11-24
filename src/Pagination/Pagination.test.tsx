@@ -287,7 +287,7 @@ test('invalid page sizes and totals never yield NaN, infinity or a negative visi
 
 test('tablet pagination reduces the window and keyboard focus cannot leave an open dialog', () => {
   const previousWidth = window.innerWidth
-  window.innerWidth = 900
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 })
   const view = render(<Pagination {...props} currentPage={350} onPageChange={jest.fn()} />)
   expect(screen.queryByRole('button', { name: 'Page 348', exact: true })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Page 349', exact: true })).toBeInTheDocument()
@@ -296,7 +296,7 @@ test('tablet pagination reduces the window and keyboard focus cannot leave an op
   fireEvent.keyDown(document, { key: 'Tab' })
   expect(screen.getByRole('textbox', { name: 'Page number' })).toHaveFocus()
   view.unmount()
-  window.innerWidth = previousWidth
+  Object.defineProperty(window, 'innerWidth', { configurable: true, value: previousWidth })
 })
 
 test('a consumer can cancel navigation after a failed save without losing the jump draft', async () => {

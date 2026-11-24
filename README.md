@@ -178,3 +178,36 @@ settles, and a rejected navigation keeps the jump dialog open for retry. A stale
 new total is clamped once through `onPageChange` after loading finishes.
 Consumers that already display save errors may return `false` to cancel a requested page change
 without closing the dialog or showing a second error message.
+
+### MultiSelect migration
+
+Use `Select` for a single `string | number | null` value. Replace every
+`<Select multiple ... />` with `<MultiSelect ... />`; the `multiple` prop and
+array values have been removed from `Select`.
+
+```tsx
+const [stores, setStores] = useState<string[] | null>(null)
+
+<MultiSelect
+  label="Stores"
+  options={storeOptions}
+  value={stores}
+  onChange={setStores}
+  searchable
+/>
+```
+
+`MultiSelect` preserves string and numeric values and emits `null` when emptied.
+It is controlled: changes apply immediately, while Done only closes the popover.
+The default compact summary shows two tags and an overflow count; configure
+`maxVisibleTags` or use `displayMode="expanded"` for removable, wrapping tags.
+`showSelectAll` and `clearable` default to true.
+
+For remote search, set `filterOptions={false}` and provide `onSearch`. Bulk
+selection affects loaded options only. Selected labels are retained as results
+change; supply `selectedOptions` for preselected values missing from the initial
+results. Keep remote fetching in the parent.
+
+Exports include `MultiSelect`, `MultiSelectProps<T>`, `MultiSelectOption<T>` and
+`MultiSelectValue` (`string | number`). Publish the updated SDK before releasing
+applications migrated to this API.
