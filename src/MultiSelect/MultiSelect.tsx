@@ -160,7 +160,7 @@ const MultiSelect = <T extends MultiSelectValue>({
   return (
     <div ref={root} className={clsx(styles.field, className)}>
       {label && (
-        <label id={`${id}-label`} htmlFor={`${id}-trigger`}>
+        <label id={`${id}-label`} htmlFor={`${id}-trigger`} className={styles.label}>
           {label}
           {required && <span className="asterick">*</span>}
         </label>
