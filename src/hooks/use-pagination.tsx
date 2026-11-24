@@ -1,77 +1,53 @@
 import { useMemo } from 'react'
 
 import useScreenSize from './use-screen-size'
-import { range } from '../services/number'
 
 const ELLIPSIS = '...'
 
 type usePaginationProps = {
   totalSize: number
   perPageSize: number
-  currentPageSiblings: number
+  currentPageSiblings?: number
   currentPage: number
 }
 
-const usePagination = ({ totalSize, perPageSize, currentPageSiblings, currentPage }: usePaginationProps) => {
-  const { isMobile } = useScreenSize()
-
-  const paginationRange = useMemo(() => {
-    if (totalSize <= 0 || perPageSize <= 0) {
-      return []
-    }
-
-    const totalPageCount = Math.ceil(totalSize / perPageSize)
-
-    // Keep mobile pagination compact.
-    const siblingCount = isMobile ? 1 : currentPageSiblings
-
-    // first + last + current + 2 ellipses + siblings on both sides
-    const totalPageNumbers = 2 * siblingCount + 5
-
-    // No ellipsis needed.
-    if (totalPageCount <= totalPageNumbers) {
-      return range(1, totalPageCount)
-    }
-
-    const leftSiblingIndex = Math.max(currentPage - siblingCount, 1)
-
-    const rightSiblingIndex = Math.min(currentPage + siblingCount, totalPageCount)
-
-    const showLeftEllipsis = leftSiblingIndex > 2
-    const showRightEllipsis = rightSiblingIndex < totalPageCount - 1
-
-    const firstPageIndex = 1
-    const lastPageIndex = totalPageCount
-
-    // Near the beginning.
-    if (!showLeftEllipsis && showRightEllipsis) {
-      const leftItemCount = isMobile ? 3 : 3 + 2 * siblingCount
-      const leftRange = range(1, leftItemCount)
-
-      return [...leftRange, ELLIPSIS, lastPageIndex]
-    }
-
-    // Near the end.
-    if (showLeftEllipsis && !showRightEllipsis) {
-      const rightItemCount = isMobile ? 3 : 3 + 2 * siblingCount
-
-      const rightRange = range(totalPageCount - rightItemCount + 1, totalPageCount)
-
-      return [firstPageIndex, ELLIPSIS, ...rightRange]
-    }
-
-    // Somewhere in the middle.
-    if (showLeftEllipsis && showRightEllipsis) {
-      const middleRange = range(leftSiblingIndex, rightSiblingIndex)
-
-      return [firstPageIndex, ELLIPSIS, ...middleRange, ELLIPSIS, lastPageIndex]
-    }
-
-    return range(firstPageIndex, lastPageIndex)
-  }, [totalSize, perPageSize, currentPageSiblings, currentPage, isMobile])
-
-  return paginationRange
+const getPaginationState = ({ totalSize, perPageSize, currentPage }: usePaginationProps) => {
+  const total = Number.isFinite(totalSize) ? Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(totalSize))) : 0
+  const pageSize = Number.isSafeInteger(perPageSize) && perPageSize > 0 ? perPageSize : 0
+  const totalPages = pageSize ? Math.ceil(total / pageSize) : 0
+  const requestedPage = Number.isFinite(currentPage) ? Math.trunc(currentPage) : 1
+  const page = Math.min(Math.max(1, requestedPage), Math.max(1, totalPages))
+  return { total, pageSize, totalPages, page }
 }
 
-export { usePagination, ELLIPSIS }
+// Only the visible window is allocated, even for millions of pages or an oversized sibling setting.
+const getPaginationRange = (props: usePaginationProps): (number | typeof ELLIPSIS)[] => {
+  const { page, totalPages } = getPaginationState(props)
+  if (!totalPages) return []
+  const siblings = Number.isFinite(props.currentPageSiblings)
+    ? Math.min(2, Math.max(0, Math.floor(props.currentPageSiblings ?? 2)))
+    : 2
+  const windowSize = siblings * 2 + 1
+  if (totalPages <= windowSize + 4) return Array.from({ length: totalPages }, (_, index) => index + 1)
+
+  const start = Math.max(2, Math.min(page - siblings, totalPages - windowSize))
+  const end = Math.min(totalPages - 1, Math.max(page + siblings, windowSize + 1))
+  const pages: (number | typeof ELLIPSIS)[] = [1]
+  if (start > 2) pages.push(start === 3 ? 2 : ELLIPSIS)
+  for (let value = start; value <= end; value++) pages.push(value)
+  if (end < totalPages - 1) pages.push(end === totalPages - 2 ? totalPages - 1 : ELLIPSIS)
+  pages.push(totalPages)
+  return pages
+}
+
+const usePagination = ({ totalSize, perPageSize, currentPage, currentPageSiblings = 2 }: usePaginationProps) => {
+  const { isMobile, isTablet } = useScreenSize()
+  const siblings = isMobile || isTablet ? Math.min(1, currentPageSiblings) : currentPageSiblings
+  return useMemo(
+    () => getPaginationRange({ totalSize, perPageSize, currentPage, currentPageSiblings: siblings }),
+    [totalSize, perPageSize, currentPage, siblings]
+  )
+}
+
+export { usePagination, ELLIPSIS, getPaginationRange, getPaginationState }
 export type { usePaginationProps }

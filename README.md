@@ -137,3 +137,42 @@ For native forms, `name` belongs to a hidden raw-value input; the forwarded ref 
 ```
 
 Validate the raw decimal string with Zod, and transform it to a number only when needed. See **Molecules / CurrencyInput / React Hook Form** for a complete example with validation and reset. Run `yarn test:currency-input` for formatting, editing, paste, native form, and form integration tests. React Hook Form and Zod are development dependencies for examples and tests; the component adds no runtime dependency.
+
+## Shared Pagination
+
+`Pagination` remains controlled: it calls `onPageChange(page)` and does not fetch records or alter URLs.
+Existing HazelOS consumers keep their page state, server pagination, search, and filter callbacks.
+The active page, ellipses, and compact page indicator open a numeric jump dialog. Mobile and narrow
+cards use Previous / Page X of Y / Next; wider layouts show a bounded window with first/last pages.
+The dialog supports Enter, Escape, focus trapping, and restoring focus after dismissal.
+
+Existing props are unchanged; `currentPageSiblings` now defaults to `2` and the visible window is
+capped at two siblings per side (one on tablets). New optional props:
+
+- `disabled`: block pagination interactions.
+- `isLoading`: block navigation and postpone clamping until server totals are ready.
+- `showPageSize`: explicitly display the optional page-size selector; defaults to `false`.
+- `onPageSizeChange(pageSize, page)`: handle the page-size selector. Update both controlled values
+  together; the supplied page is `1`. This callback replaces a separate `onPageChange` call for size
+  changes, avoiding an intermediate request with the old size or page.
+- `pageSizeOptions`: selectable sizes, defaulting to `[10, 25, 50, 100]`.
+
+```tsx
+const [pagination, setPagination] = useState({ page: 1, pageSize: 10 })
+
+<Pagination
+  totalSize={totalRecords}
+  currentPage={pagination.page}
+  perPageSize={pagination.pageSize}
+  isLoading={query.isFetching}
+  showPageSize
+  onPageChange={(page) => setPagination((previous) => ({ ...previous, page }))}
+  onPageSizeChange={(pageSize, page) => setPagination({ pageSize, page })}
+/>
+```
+
+When an application stores pagination in query parameters, update its existing page and page-size
+parameters in these callbacks while preserving other parameters. Page-size selection is opt-in;
+no existing default size changes. Callbacks may return a promise: controls stay busy until it
+settles, and a rejected navigation keeps the jump dialog open for retry. A stale page beyond the
+new total is clamped once through `onPageChange` after loading finishes.

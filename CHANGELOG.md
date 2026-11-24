@@ -14,6 +14,7 @@ Types of changes are:
 
 ## Unreleased
 ### Added
+- Redesigned shared pagination with direct page jumping, compact mobile navigation, bounded desktop page windows, keyboard and focus support, loading/disabled states, and opt-in controlled page-size selection.
 - Added `OnboardingProvider`, `useOnboarding`, `useOnboardingSection` and `OnboardingTour` for spotlight tours (react-joyride 3) shared by the Hazel dashboard and POS. Apps supply the tours, scope, permissions and progress API; progress is cached per user and synced when the connection returns.
 - Added `CurrencyInput` with currency prefixes, editable decimal formatting, caret preservation, raw form values, validation, and React Hook Form/Zod stories.
 - Added `circle-power`, `circle-user`, `clock-4`, `lock-closed`, and `user-cog` icons for the Hazel POS terminal.

@@ -9,6 +9,7 @@ import styles from './Select.module.scss'
 type SelectOptions = string | number | string[] | null
 
 interface SelectProps {
+  'aria-label'?: string
   label?: string | ReactNode
   options: { label: string | number; value: string | number }[]
   onChange: (selectedValue: SelectOptions) => void
@@ -49,6 +50,7 @@ const Select: FC<SelectProps> = ({
   onSearch,
   filterOptions = true,
   leadingIcon,
+  'aria-label': ariaLabel,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState<number>(-1)
@@ -162,6 +164,7 @@ const Select: FC<SelectProps> = ({
         onClick={() => !disabled && !readOnly && setIsOpen(!isOpen)}
         tabIndex={disabled || readOnly ? -1 : 0}
         role="combobox"
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-invalid={isError}
