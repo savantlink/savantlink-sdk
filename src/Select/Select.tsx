@@ -77,6 +77,11 @@ const Select: FC<SelectProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
+  // Focus the search once the panel ref is attached; autoFocus runs before it, so the trigger's blur would close the list
+  useEffect(() => {
+    if (isListOpen && searchable) panelRef.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
+  }, [isListOpen, searchable])
+
   // Reset focus when dropdown closes
   useEffect(() => {
     if (!isOpen) {
@@ -212,7 +217,6 @@ const Select: FC<SelectProps> = ({
                 aria-label={searchPlaceholder}
                 aria-controls={`${id}-list`}
                 aria-activedescendant={focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined}
-                autoFocus
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={(event) => {
                   if (event.key !== ' ') handleKeyDown(event)

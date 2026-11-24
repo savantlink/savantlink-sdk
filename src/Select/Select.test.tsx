@@ -124,3 +124,12 @@ test('choosing an option from the portaled list selects it', () => {
   fireEvent.click(screen.getByRole('option', { name: 'Eva Water 50cl' }))
   expect(onChange).toHaveBeenCalledWith('eva-50cl')
 })
+
+test('opening a searchable select from a focused trigger keeps the list open', () => {
+  render(<Select label="Reason" searchable options={options} onChange={jest.fn()} />)
+  const trigger = screen.getByRole('combobox', { name: 'Reason' })
+  trigger.focus()
+  fireEvent.click(trigger)
+  expect(screen.getByRole('listbox')).toBeInTheDocument()
+  expect(screen.getByRole('searchbox')).toHaveFocus()
+})
