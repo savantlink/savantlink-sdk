@@ -108,6 +108,8 @@ const Select: FC<SelectProps> = ({
   }
 
   const isSelected = (optionValue: string | number) => value === optionValue
+  const selectedOption = options.find((option) => isSelected(option.value))
+  const hasSelection = !!selectedOption || (value !== null && value !== undefined && value !== '')
 
   // Keyboard navigation
   const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
@@ -187,8 +189,8 @@ const Select: FC<SelectProps> = ({
         onKeyDown={handleKeyDown}
       >
         {leadingIcon && <span className={styles.leadingIcon}>{leadingIcon}</span>}
-        {value !== null && value !== undefined ? (
-          <span className={styles.singleValue}>{options.find((opt) => opt.value === value)?.label ?? value}</span>
+        {hasSelection ? (
+          <span className={styles.singleValue}>{selectedOption?.label ?? value}</span>
         ) : (
           <span className={styles.placeholder}>{placeholder}</span>
         )}

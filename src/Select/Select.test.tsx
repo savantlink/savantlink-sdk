@@ -7,6 +7,28 @@ const options = [
   { label: 'Eva Water 50cl', value: 'eva-50cl' },
 ]
 
+test.each([undefined, null, ''])('shows the placeholder for an empty selection (%p)', (value) => {
+  const { rerender } = render(
+    <Select placeholder="Count Reason" options={options} value={options[0].value} onChange={jest.fn()} />
+  )
+  expect(screen.getByRole('combobox')).toHaveTextContent(options[0].label)
+  rerender(<Select placeholder="Count Reason" options={options} value={value} onChange={jest.fn()} />)
+  expect(screen.getByRole('combobox')).toHaveTextContent('Count Reason')
+  expect(screen.getByRole('combobox')).not.toHaveTextContent(options[0].label)
+})
+
+test('preserves the label of an explicit empty-string option', () => {
+  render(
+    <Select
+      placeholder="Status"
+      options={[{ label: 'All statuses', value: '' }, ...options]}
+      value=""
+      onChange={jest.fn()}
+    />
+  )
+  expect(screen.getByRole('combobox')).toHaveTextContent('All statuses')
+})
+
 const search = (query: string, props: { filterOptions?: boolean } = {}) => {
   const onSearch = jest.fn()
   render(<Select searchable options={options} onChange={jest.fn()} onSearch={onSearch} {...props} />)
