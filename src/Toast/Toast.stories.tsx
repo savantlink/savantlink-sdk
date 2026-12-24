@@ -76,3 +76,25 @@ export const danger = () => {
     />
   )
 }
+
+const WithActionTemplate: ComponentStory<typeof Toast> = () => {
+  const [showToast, setShowToast] = useState(false)
+
+  return (
+    <div>
+      <button onClick={() => setShowToast(true)}>Remove item</button>
+      {showToast && (
+        <Toast
+          message="10% OFF removed: order is now below ₦5,000."
+          variant="neutral"
+          position="top-center"
+          timeoutInterval={null}
+          action={{ label: 'Undo', onClick: () => setShowToast(false) }}
+          onClose={() => setShowToast(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+export const WithAction = WithActionTemplate.bind({})

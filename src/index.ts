@@ -18,6 +18,7 @@ export type { TableProps, ColumnProps, TableRowSelection, TableRowKey } from './
 export { default as Tag } from './Tag'
 export { default as Textarea } from './Textarea'
 export { default as Toast } from './Toast'
+export type { ToastAction, ToastProps } from './Toast'
 export { default as Tooltip } from './Tooltip'
 export { default as Typography } from './Typography'
 export { default as Dropdown } from './Dropdown'
