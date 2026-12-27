@@ -31,6 +31,8 @@ import type {
 export interface OnboardingContextValue {
   /** The tour for the page being viewed, when the user can take it. */
   pageTour?: OnboardingTourDefinition
+  /** Whether tours start by themselves on pages the user has not seen. */
+  autoStart: boolean
   isRunning: boolean
   /** Plays the page's tour again, whatever was saved before. */
   replayTour: () => void
@@ -60,6 +62,16 @@ export interface OnboardingProviderProps {
   isPageLoading?: () => boolean
   /** Ignore a focused field when deciding whether an automatic tour would interrupt (always-focused search boxes). */
   ignoreFocusedFields?: boolean
+  /**
+   * Whether tours start by themselves on a first visit. When false, tours run only through
+   * `replayTour`. Pass false until the user's choice has loaded. Defaults to true.
+   */
+  autoStart?: boolean
+  /**
+   * Saves the user's choice. When given, tours that started by themselves offer
+   * "Don't show tours on new pages", which calls this with false and skips the tour.
+   */
+  onAutoStartChange?: (autoStart: boolean) => void
 }
 
 type ActiveTour = {
@@ -75,6 +87,7 @@ const allowAll = () => true
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const OnboardingContext = createContext<OnboardingContextValue>({
+  autoStart: true,
   isRunning: false,
   replayTour: () => undefined,
   stopTour: () => undefined,
@@ -105,10 +118,12 @@ export const OnboardingProvider = ({
   hasAnyPermission = allowAll,
   isPageLoading,
   ignoreFocusedFields = false,
+  autoStart = true,
+  onAutoStartChange,
 }: OnboardingProviderProps) => {
-  const api = useRef({ loadProgress, saveProgress, isPageLoading })
+  const api = useRef({ loadProgress, saveProgress, isPageLoading, onAutoStartChange })
   useEffect(() => {
-    api.current = { loadProgress, saveProgress, isPageLoading }
+    api.current = { loadProgress, saveProgress, isPageLoading, onAutoStartChange }
   })
   const [saved, setSaved] = useState<{ scope: string; progress: OnboardingProgress[] }>()
   const [active, setActive] = useState<ActiveTour | null>(null)
@@ -253,7 +268,7 @@ export const OnboardingProvider = ({
 
   // First visit: start once the page has settled. Never more than once per tour in a session.
   useEffect(() => {
-    if (!pageTour || !progress || active) return
+    if (!autoStart || !pageTour || !progress || active) return
     if (autoLaunched.current.has(pageTour.id)) return
     if (!shouldAutoStart(pageTour, progress.get(pageTour.id))) return
     const controller = new AbortController()
@@ -261,7 +276,7 @@ export const OnboardingProvider = ({
       if (steps && !controller.signal.aborted) begin(pageTour, 'auto', steps)
     })
     return () => controller.abort()
-  }, [pageTour, progress, active, waitForTour, begin])
+  }, [autoStart, pageTour, progress, active, waitForTour, begin])
 
   // Leaving the page (or its section) ends its tour and cancels a replay still waiting to start.
   useEffect(() => {
@@ -286,8 +301,8 @@ export const OnboardingProvider = ({
   }, [end])
 
   const value = useMemo(
-    () => ({ pageTour, isRunning: Boolean(active), replayTour, stopTour, registerSection }),
-    [pageTour, active, replayTour, stopTour, registerSection]
+    () => ({ pageTour, autoStart, isRunning: Boolean(active), replayTour, stopTour, registerSection }),
+    [pageTour, autoStart, active, replayTour, stopTour, registerSection]
   )
 
   return (
@@ -302,6 +317,10 @@ export const OnboardingProvider = ({
             lastStep.current = Math.max(active.tour.steps.indexOf(active.steps[index]), 0)
           }}
           onEnd={(outcome) => end(active, outcome)}
+          // Only a tour that started by itself offers to stop them; a replay was asked for.
+          onTurnOffTours={
+            active.mode === 'auto' && onAutoStartChange ? () => api.current.onAutoStartChange?.(false) : undefined
+          }
         />
       ) : null}
     </OnboardingContext.Provider>

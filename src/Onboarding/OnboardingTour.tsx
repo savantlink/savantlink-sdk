@@ -4,7 +4,7 @@ import { EVENTS, ORIGIN, STATUS, useJoyride } from 'react-joyride'
 import type { EventData, Step } from 'react-joyride'
 
 import { findTourTarget } from './onboarding'
-import OnboardingTooltip from './OnboardingTooltip'
+import OnboardingTooltip, { TurnOffToursContext } from './OnboardingTooltip'
 import type { OnboardingOutcome, OnboardingStepDefinition } from './types'
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -13,10 +13,12 @@ export interface OnboardingTourProps {
   steps: OnboardingStepDefinition[]
   onStepChange: (index: number) => void
   onEnd: (outcome: OnboardingOutcome) => void
+  /** Offers "Don't show tours on new pages" on every step; the tour then ends as skipped. */
+  onTurnOffTours?: () => void
 }
 
 /** One run of a tour: a spotlight with a tooltip per step. Mounted per run, so each run starts at step one. */
-const OnboardingTour = ({ steps, onStepChange, onEnd }: OnboardingTourProps) => {
+const OnboardingTour = ({ steps, onStepChange, onEnd, onTurnOffTours }: OnboardingTourProps) => {
   const callbacks = useRef({ onStepChange, onEnd })
   useEffect(() => {
     callbacks.current = { onStepChange, onEnd }
@@ -104,7 +106,8 @@ const OnboardingTour = ({ steps, onStepChange, onEnd }: OnboardingTourProps) => 
     }
   }, [])
 
-  return Tour
+  // The tooltip renders in a portal inside Tour, so it reads the offer from context.
+  return <TurnOffToursContext.Provider value={onTurnOffTours}>{Tour}</TurnOffToursContext.Provider>
 }
 
 export default OnboardingTour

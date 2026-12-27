@@ -9,10 +9,28 @@ import type { OnboardingProgress, OnboardingProgressPayload, OnboardingTourDefin
 // The Joyride layer is replaced by buttons that end the run, so the tests drive outcomes directly.
 jest.mock('./OnboardingTour', () => ({
   __esModule: true,
-  default: ({ steps, onEnd }: { steps: { target: string }[]; onEnd: (outcome: string) => void }) => (
+  default: ({
+    steps,
+    onEnd,
+    onTurnOffTours,
+  }: {
+    steps: { target: string }[]
+    onEnd: (outcome: string) => void
+    onTurnOffTours?: () => void
+  }) => (
     <div data-testid="tour" data-steps={steps.map(({ target }) => target).join(',')}>
       <button onClick={() => onEnd('completed')}>finish</button>
       <button onClick={() => onEnd('skipped')}>skip</button>
+      {onTurnOffTours ? (
+        <button
+          onClick={() => {
+            onTurnOffTours()
+            onEnd('skipped')
+          }}
+        >
+          turn off
+        </button>
+      ) : null}
     </div>
   ),
 }))
@@ -58,10 +76,11 @@ const SalesScreen = ({ withSection = true }: { withSection?: boolean }) => {
 }
 
 const Controls = () => {
-  const { pageTour, replayTour, stopTour, isRunning } = useOnboarding()
+  const { pageTour, replayTour, stopTour, isRunning, autoStart } = useOnboarding()
   return (
     <>
       <span data-testid="state">{`${pageTour?.id ?? 'none'}:${isRunning ? 'running' : 'idle'}`}</span>
+      <span data-testid="auto-start">{String(autoStart)}</span>
       <button onClick={replayTour}>replay</button>
       <button onClick={stopTour}>stop</button>
     </>
@@ -83,14 +102,18 @@ const renderPos = ({
   pathname = '/ikeja/front-desk',
   withSection = true,
   hasAnyPermission = () => true,
+  autoStart,
+  onAutoStartChange,
 }: {
   scope?: string
   client?: Api
   pathname?: string
   withSection?: boolean
   hasAnyPermission?: (...keys: string[]) => boolean
+  autoStart?: boolean
+  onAutoStartChange?: (autoStart: boolean) => void
 } = {}) => {
-  const view = (props: { pathname: string; withSection: boolean; scope: string }) => (
+  const view = (props: { pathname: string; withSection: boolean; scope: string; autoStart?: boolean }) => (
     <OnboardingProvider
       scope={props.scope}
       tours={TOURS}
@@ -99,17 +122,19 @@ const renderPos = ({
       saveProgress={client.saveProgress}
       hasAnyPermission={hasAnyPermission}
       ignoreFocusedFields
+      autoStart={props.autoStart}
+      onAutoStartChange={onAutoStartChange}
     >
       <SalesScreen withSection={props.withSection} />
       <Controls />
     </OnboardingProvider>
   )
-  const result = render(view({ pathname, withSection, scope }))
+  const result = render(view({ pathname, withSection, scope, autoStart }))
   return {
     ...result,
     client,
-    rerenderWith: (next: Partial<{ pathname: string; withSection: boolean; scope: string }>) =>
-      result.rerender(view({ pathname, withSection, scope, ...next })),
+    rerenderWith: (next: Partial<{ pathname: string; withSection: boolean; scope: string; autoStart: boolean }>) =>
+      result.rerender(view({ pathname, withSection, scope, autoStart, ...next })),
   }
 }
 
@@ -244,4 +269,46 @@ test('without a scope no tour runs and no progress loads', async () => {
   await new Promise((resolve) => setTimeout(resolve, 300))
   expect(client.loadProgress).not.toHaveBeenCalled()
   expect(screen.getByTestId('state').textContent).toBe('none:idle')
+})
+
+test('with automatic tours off, a first visit starts nothing but a replay still runs', async () => {
+  const { client } = renderPos({ autoStart: false })
+  await waitFor(() => expect(screen.getByTestId('state').textContent).toBe('pos-terminal:idle'))
+  expect(screen.getByTestId('auto-start').textContent).toBe('false')
+  await new Promise((resolve) => setTimeout(resolve, 900))
+  expect(screen.queryByTestId('tour')).toBeNull()
+  expect(client.saveProgress).not.toHaveBeenCalled()
+
+  fireEvent.click(screen.getByText('replay'))
+  await tour()
+  // A tour the user asked for has no "turn off" offer.
+  expect(screen.queryByText('turn off')).toBeNull()
+})
+
+test('turning tours off from a tour that started by itself saves the choice and skips the tour', async () => {
+  const onAutoStartChange = jest.fn()
+  const { client, rerenderWith } = renderPos({ onAutoStartChange })
+  await tour()
+  fireEvent.click(screen.getByText('turn off'))
+  expect(onAutoStartChange).toHaveBeenCalledWith(false)
+  await waitFor(() =>
+    expect(lastSave(client)).toEqual(['pos-terminal', { version: 1, status: 'skipped', lastStep: 0 }])
+  )
+  expect(screen.queryByTestId('tour')).toBeNull()
+  rerenderWith({ autoStart: false })
+  expect(screen.getByTestId('auto-start').textContent).toBe('false')
+})
+
+test('tours offer no "turn off" when the app cannot save the choice', async () => {
+  renderPos()
+  await tour()
+  expect(screen.queryByText('turn off')).toBeNull()
+})
+
+test('turning automatic tours back on starts the tour of a page not yet seen', async () => {
+  const { rerenderWith } = renderPos({ autoStart: false })
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  expect(screen.queryByTestId('tour')).toBeNull()
+  rerenderWith({ autoStart: true })
+  await tour()
 })

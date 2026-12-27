@@ -1,4 +1,5 @@
-import { useId } from 'react'
+import { createContext, useContext, useId } from 'react'
+import type { MouseEvent } from 'react'
 
 import type { TooltipRenderProps } from 'react-joyride'
 
@@ -7,6 +8,9 @@ import styles from './OnboardingTooltip.module.scss'
 import AppIcon from '@/AppIcon'
 import Button from '@/Button'
 import Typography from '@/Typography'
+
+/** Set while a tour that started by itself can offer to stop tours on pages the user has not seen. */
+export const TurnOffToursContext = createContext<(() => void) | undefined>(undefined)
 
 // Joyride's button props carry their own labels; the visible text here replaces them.
 const withoutChildren = <T extends object>(props: T) => {
@@ -27,6 +31,7 @@ const OnboardingTooltip = ({
   tooltipProps,
 }: TooltipRenderProps) => {
   const id = useId()
+  const turnOffTours = useContext(TurnOffToursContext)
   const progress = `Step ${index + 1} of ${size}`
 
   return (
@@ -82,6 +87,20 @@ const OnboardingTooltip = ({
           </Button>
         </div>
       </div>
+      {turnOffTours ? (
+        <Button
+          type="button"
+          skin="flat"
+          size="sm"
+          className={styles.turnOff}
+          onClick={(event: MouseEvent<HTMLElement>) => {
+            turnOffTours()
+            skipProps.onClick(event)
+          }}
+        >
+          Don&apos;t show tours on new pages
+        </Button>
+      ) : null}
     </div>
   )
 }

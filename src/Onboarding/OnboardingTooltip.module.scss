@@ -63,6 +63,15 @@
   margin-top: 4px;
 }
 
+// Sits under the tour's own controls, divided from them.
+.turnOff.turnOff {
+  align-self: flex-start;
+  padding-top: 8px;
+  color: var(--color-gray-dark);
+  border-top: 1px solid var(--color-gray-light);
+  border-radius: 0;
+}
+
 .navigation {
   display: flex;
   gap: 8px;
