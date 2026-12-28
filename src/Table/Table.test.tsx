@@ -44,6 +44,29 @@ test('partial selection is mixed and checkbox interaction does not activate the 
   expect(onRowClick).toHaveBeenCalledWith(data[0])
 })
 
+test('links and buttons inside a row do not also activate the row', () => {
+  const onRowClick = jest.fn()
+  const onView = jest.fn()
+  const actionColumns = [
+    ...columns,
+    {
+      key: 'actions',
+      header: 'Actions',
+      render: () => (
+        <a href="#view" onClick={(event) => event.preventDefault()}>
+          <button type="button" onClick={onView}>View</button>
+        </a>
+      ),
+    },
+  ]
+  render(<Table columns={actionColumns} data={data} emptyState={{}} onRowClick={onRowClick} />)
+  fireEvent.click(screen.getAllByText('View')[0])
+  expect(onView).toHaveBeenCalledTimes(1)
+  expect(onRowClick).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByText('Shirt'))
+  expect(onRowClick).toHaveBeenCalledWith(data[0])
+})
+
 test('selection follows stable keys when rows are reordered', () => {
   const props = { columns, emptyState: {}, rowSelection: {
     getRowKey: (row: typeof data[number]) => row.id,

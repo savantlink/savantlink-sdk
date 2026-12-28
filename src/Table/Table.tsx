@@ -16,6 +16,8 @@ interface ColumnProps<T> {
 
 type TableRowKey = string | number
 
+const INTERACTIVE_SELECTOR = 'a[href], button, input, select, textarea, label, [role="button"]'
+
 interface TableRowSelection<T> {
   /** Stable, unique identity; selection survives sorting and pagination. */
   getRowKey: (row: T) => TableRowKey
@@ -180,7 +182,13 @@ const Table = <T,>({
               className={clsx({ [styles.clickableRow]: onRowClick })}
               tabIndex={onRowClick ? 0 : undefined}
               role={onRowClick ? 'button' : undefined}
-              onClick={() => onRowClick?.(row)}
+              onClick={(event) => {
+                // A link or control inside the row handles its own click; also opening the row would
+                // navigate twice and leave a duplicate history entry.
+                const control = (event.target as Element).closest(INTERACTIVE_SELECTOR)
+                if (control && control !== event.currentTarget) return
+                onRowClick?.(row)
+              }}
               onKeyDown={(event) => {
                 if (
                   event.target === event.currentTarget &&
