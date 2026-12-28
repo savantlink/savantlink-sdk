@@ -24,7 +24,7 @@ interface BreadcrumbsProps {
 const Breadcrumbs: FC<BreadcrumbsProps> = ({ items, LinkComponent }) => {
   const { isMobile } = useScreenSize()
 
-  const visibleItems = isMobile ? items.slice(-1) : items
+  const visibleItems = isMobile ? items.slice(-2) : items
 
   return (
     <nav className={styles.breadcrumb} aria-label="Breadcrumb">

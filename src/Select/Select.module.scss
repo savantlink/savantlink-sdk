@@ -16,7 +16,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    width: 100%;
     padding: 0 8px;
+    font: inherit;
+    color: inherit;
+    text-align: left;
     cursor: pointer;
     background-color: var(--color-light);
     border: 1px solid var(--color-primary-lighter);
@@ -32,57 +36,18 @@
   }
 
   &__single {
-    height: 3rem;
+    height: 42px;
   }
 
-  &__multiple {
-    min-height: 3rem;
-  }
-
-  .multipleWrapper {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 8px 0;
-  }
-
-  &Tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-
-  &Tag {
-    display: flex;
-    align-items: center;
-    width: max-content;
-    padding: 3px 8px;
-    font-size: 14px;
-    background-color: var(--color-primary-lightest);
-    border-radius: 4px;
-  }
-
-  &TagRemove {
-    margin-left: 4px;
-    font-size: 16px;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--color-primary-dark);
-    }
-  }
-
+  // Portaled to <body>; top/bottom, left, width and max-height come from useAnchoredPosition
   &Dropdown {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 10;
-    width: 100%;
-    max-height: 200px;
+    position: fixed;
+    z-index: 1100;
+    box-sizing: border-box;
     padding: 8px;
-    margin-top: 10px;
     overflow-y: auto;
+    font-family: var(--font-family-main);
+    color: var(--color-gray-darkest);
     background-color: var(--color-light);
     border: 1px solid var(--color-gray);
     border-radius: 4px;
@@ -183,4 +148,22 @@
 .selectReadOnly {
   pointer-events: none; // Disable interactions
   opacity: .8;
+}
+
+.singleValue {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectTrigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.selectOptionFocused {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }

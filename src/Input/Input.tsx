@@ -8,7 +8,9 @@ import styles from './Input.module.scss'
 type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> & {
   label?: string | ReactNode
   hint?: string
+  hintId?: string
   errorMessage?: string
+  errorId?: string
   isSuccess?: boolean
   isError?: boolean
   tooltip?: string
@@ -28,9 +30,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       id,
       label,
       hint,
+      hintId,
       isError,
       isSuccess,
       errorMessage,
+      errorId,
       tooltip,
       className,
       labelClassName,
@@ -69,6 +73,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             id={id}
             ref={ref}
             type={inputType}
+            required={required}
             className={clsx(styles.input, inputClassName, {
               [styles.inputError]: isError,
               [styles.inputSuccess]: isSuccess && !isError,
@@ -92,8 +97,16 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             </button>
           )}
         </div>
-        {isError && <span className={clsx('error', errorClassName)}>{errorMessage}</span>}
-        {hint && <span className={clsx('hint', hintClassName)}>{hint}</span>}
+        {isError && (
+          <span id={errorId} className={clsx('error', errorClassName)}>
+            {errorMessage}
+          </span>
+        )}
+        {hint && (
+          <span id={hintId} className={clsx('hint', hintClassName)}>
+            {hint}
+          </span>
+        )}
       </div>
     )
   }

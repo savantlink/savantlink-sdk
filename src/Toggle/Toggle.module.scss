@@ -1,15 +1,73 @@
 .toggleField {
+  --toggle-active-color: var(--color-primary);
+
   position: relative;
   display: flex;
   gap: 12px;
-  align-items: center;
-  min-height: 32px;
   cursor: pointer;
+
+  &.disabled {
+    cursor: not-allowed;
+
+    .toggle {
+      cursor: not-allowed;
+    }
+
+    input:checked + .toggle {
+      background: color-mix(in srgb, var(--toggle-active-color) 55%, var(--color-gray-light));
+    }
+
+    .textGroup {
+      cursor: not-allowed;
+    }
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+
+    &:checked + .toggle {
+      background: var(--toggle-active-color);
+    }
+
+    &:checked + .toggle::after {
+      transform: translateX(18px);
+    }
+
+    &:focus-visible + .toggle {
+      outline: 2px solid var(--toggle-active-color);
+      outline-offset: 2px;
+    }
+  }
+
+  &.default {
+    --toggle-active-color: var(--color-primary);
+  }
+
+  &.success {
+    --toggle-active-color: var(--color-success);
+  }
+
+  &.info {
+    --toggle-active-color: var(--color-info);
+  }
+
+  &.warning {
+    --toggle-active-color: var(--color-accent);
+  }
+
+  &.danger {
+    --toggle-active-color: var(--color-danger);
+  }
 }
 
-.toggleField input {
-  position: absolute;
-  opacity: 0;
+.textGroup {
+  margin-top: -3px !important;
+
+  .description {
+    margin-top: 4px;
+    color: var(--color-gray-dark);
+  }
 }
 
 .toggle {
@@ -20,24 +78,16 @@
   background: var(--color-gray-light);
   border-radius: 999px;
   transition: background .2s ease;
-}
 
-.toggle::after {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
-  content: "";
-  background: var(--color-light);
-  border-radius: 50%;
-  transition: transform .2s ease;
-}
-
-.toggleField input:checked + .toggle {
-  background: var(--color-primary);
-}
-
-.toggleField input:checked + .toggle::after {
-  transform: translateX(18px);
+  &::after {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    content: "";
+    background: var(--color-light);
+    border-radius: 50%;
+    transition: transform .2s ease;
+  }
 }

@@ -91,7 +91,7 @@ const VersionUpdateNotice = ({
       message={
         <div className={styles.content}>
           <div>
-            <Typography weight="bold">{title}</Typography>
+            <Typography weight="medium">{title}</Typography>
             <Typography variant="small">{description}</Typography>
           </div>
           <div className={styles.actions}>

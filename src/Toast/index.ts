@@ -1,2 +1,2 @@
 export { default } from './Toast'
-export type { ToastProps } from './Toast'
+export type { ToastAction, ToastProps } from './Toast'

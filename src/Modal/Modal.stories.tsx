@@ -25,6 +25,10 @@ const meta: ComponentMeta<typeof Modal> = {
       control: 'text',
       description: 'Content inside the modal',
     },
+    showDefaultClose: {
+      control: 'boolean',
+      description: 'Shows the default close button',
+    },
   },
 }
 

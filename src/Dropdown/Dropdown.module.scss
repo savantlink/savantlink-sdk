@@ -9,12 +9,10 @@
     cursor: pointer;
   }
 
+  // Portaled to <body> with viewport coordinates, so it must be fixed to stay on its control while the page scrolls
   &__menu {
-    position: absolute;
-    top: calc(100% + 8px);
-    right: 0;
-    left: auto;
-    z-index: 1000;
+    position: fixed;
+    z-index: 1100;
     width: max-content;
     min-width: 220px;
     max-width: min(320px, calc(100vw - 24px));

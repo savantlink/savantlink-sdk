@@ -7,9 +7,13 @@
   -webkit-overflow-scrolling: touch;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-primary-lightest);
     outline-offset: 2px;
   }
+}
+
+.minHeight {
+  min-height: 620px;
 }
 
 .pagerButton {
@@ -20,7 +24,7 @@
   height: 36px;
   pointer-events: auto;
   cursor: pointer;
-  background: var(--color-primary);
+  background: var(--color-primary-lightest);
   border: none;
   border-radius: 6px;
 }
@@ -61,7 +65,7 @@
 
   th,
   td {
-    padding: 12px;
+    padding: 8px 12px;
     text-align: left;
     border-bottom: 1px solid var(--color-gray-light);
   }
@@ -97,7 +101,7 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--color-primary-lightest);
     outline-offset: -2px;
   }
 }
@@ -134,17 +138,15 @@
   height: max-content;
   margin-bottom: 1rem;
   color: var(--color-primary);
+  stroke-width: 1px;
 }
 
 .emptyStateTitle {
-  font-size: 1.5rem;
-  font-weight: bold;
+  margin-bottom: 8px;
   color: var(--color-gray-dark);
 }
 
 .emptyStateDescription {
-  margin-bottom: 1rem;
-  font-size: 1rem;
   color: var(--color-gray);
 }
 
@@ -194,7 +196,7 @@
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
-  padding: 12px;
+  padding: 12px 0 12px 14px;
   background-color: var(--color-light);
   border-top: 1px solid var(--color-gray-light);
 }
@@ -217,6 +219,10 @@
       width: 180px;
       max-width: 180px;
     }
+  }
+
+  .minHeight {
+    min-height: 587px;
   }
 
   .emptyState {

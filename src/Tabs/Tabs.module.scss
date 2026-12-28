@@ -5,6 +5,7 @@
 .list {
   display: flex;
   overflow-x: auto;
+  overflow-y: hidden;
   background-color: var(--color-light);
   border-bottom: 1px solid var(--color-gray-light);
 }

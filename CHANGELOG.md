@@ -14,8 +14,19 @@ Types of changes are:
 
 ## Unreleased
 ### Added
+- Redesigned shared pagination with direct page jumping, compact mobile navigation, bounded desktop page windows, keyboard and focus support, loading/disabled states, and opt-in controlled page-size selection.
+- Added `OnboardingProvider`, `useOnboarding`, `useOnboardingSection` and `OnboardingTour` for spotlight tours (react-joyride 3) shared by the Hazel dashboard and POS. Apps supply the tours, scope, permissions and progress API; progress is cached per user and synced when the connection returns.
+- Added `CurrencyInput` with currency prefixes, editable decimal formatting, caret preservation, raw form values, validation, and React Hook Form/Zod stories.
+- Added `circle-power`, `circle-user`, `clock-4`, `lock-closed`, and `user-cog` icons for the Hazel POS terminal.
+- Expanded `AppIcon` with platform administration, contact, payment, delivery, and healthcare icons used by the Hazel platform and online store.
+- Allow named application events on the existing notification stream through `NotificationProvider.streamEvents`, without opening extra SSE connections.
 - Added opt-in controlled `Table.rowSelection` with stable row keys, current-page select-all, mixed selection, disabled rows, and a bulk-action footer.
-- New Component `Toggle`
+- New Components `Toggle` & `Date Input`
+
+### Fixed
+- Show `Select` placeholders for empty-string values when no matching option exists, while preserving explicit empty-value options and numeric zero selections.
+- `DateInput` range mode: clicking a field that already has a range now reopens the start-date picker, so earlier dates can be chosen. Previously it opened the end-date picker, which cannot go before the current start date.
+- Pagination bugs
 
 ## 2.2.0 - 2026-09-01
 ### Added

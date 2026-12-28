@@ -87,7 +87,7 @@
 }
 
 .outline {
-  --button-bg: transparent;
+  --button-bg: var(--color-light);
   --button-bg-hover: var(--color-primary-lightest);
   --button-bg-active: var(--color-primary-lighter);
   --button-border-color: var(--color-primary);

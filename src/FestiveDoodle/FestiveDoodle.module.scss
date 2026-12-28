@@ -1,0 +1,178 @@
+// Above page content and navigation, below modals; the particles never take clicks.
+.festive {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ds-layer-priority);
+  pointer-events: none;
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snow,
+.confetti {
+  position: absolute;
+  top: -12px;
+  left: var(--festive-left);
+  width: var(--festive-size);
+  height: var(--festive-size);
+  animation: fall var(--festive-duration) linear var(--festive-delay) infinite;
+  will-change: transform;
+}
+
+// White flakes with a soft edge stay visible on light pages as well as dark ones.
+.snow {
+  background: var(--color-light);
+  border-radius: 50%;
+  box-shadow: 0 0 3px rgb(var(--color-gray-rgb) / 70%);
+  opacity: .9;
+}
+
+.confetti {
+  height: calc(var(--festive-size) * 1.6);
+}
+
+// The piece spins inside its falling wrapper: spinning the wrapper itself would turn its fall sideways.
+.piece {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 1px;
+  animation: spin 1.6s linear infinite;
+}
+
+.confetti:nth-child(5n + 1) .piece { background: var(--color-warning); }
+.confetti:nth-child(5n + 2) .piece { background: var(--color-danger); }
+.confetti:nth-child(5n + 3) .piece { background: var(--color-info); }
+.confetti:nth-child(5n + 4) .piece { background: var(--color-purple); }
+
+@keyframes fall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--festive-drift), 105vh, 0); }
+}
+
+// Turning on two axes makes the pieces flutter as they fall.
+@keyframes spin {
+  to { transform: rotate3d(1, 1, 0, 360deg); }
+}
+
+.card {
+  position: absolute;
+  bottom: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 12px 8px 12px 12px;
+  pointer-events: auto;
+  background: var(--color-light);
+  border: 1px solid var(--color-primary-lightest);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(var(--color-black-rgb) / 12%);
+  animation: rise .5s ease-out both;
+}
+
+.bottomLeft { left: 16px; }
+.bottomRight { right: 16px; }
+
+.copy {
+  min-width: 0;
+
+  p { margin: 0; }
+
+  p + p {
+    margin-top: 2px;
+    color: var(--color-gray-dark);
+  }
+}
+
+.close {
+  flex-shrink: 0;
+  align-self: flex-start;
+  color: var(--color-gray-dark) !important;
+}
+
+.doodle {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+}
+
+.treeTop { fill: var(--color-primary-light); }
+.treeMiddle { fill: var(--color-primary); }
+.treeBottom { fill: var(--color-primary-darker); }
+.trunk { fill: var(--color-brown); }
+
+.star {
+  fill: var(--color-warning);
+  transform-origin: 32px 11px;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.light {
+  fill: var(--color-warning);
+  animation: twinkle 1.8s ease-in-out infinite;
+}
+
+.light:nth-of-type(3n + 1) { fill: var(--color-danger); }
+.light:nth-of-type(3n + 2) { fill: var(--color-light); }
+
+.burst {
+  stroke: var(--color-warning);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  animation: burst 1.8s ease-out infinite;
+}
+
+.burst:nth-child(2) { stroke: var(--color-danger); }
+.burst:nth-child(3) { stroke: var(--color-primary); }
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  50% { transform: scale(1.2); }
+}
+
+@keyframes twinkle {
+  50% { opacity: .25; }
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: scale(.3);
+  }
+
+  30% { opacity: 1; }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+// No falling particles or looping effects for people who prefer less motion; the greeting stays.
+@media (prefers-reduced-motion: reduce) {
+  .particles { display: none; }
+
+  .card,
+  .star,
+  .light,
+  .burst {
+    animation: none;
+  }
+}

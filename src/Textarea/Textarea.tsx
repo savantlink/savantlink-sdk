@@ -6,11 +6,12 @@ import styles from './Textarea.module.scss'
 
 type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'children'> & {
   label?: string
-  onChange: (event: ChangeEvent<HTMLTextAreaElement>) => void
+  onChange?: (event: ChangeEvent<HTMLTextAreaElement>) => void
   rows?: number
   className?: string
   error?: string
   isError?: boolean
+  hint?: string
 }
 
 const Textarea: FC<TextareaProps> = ({
@@ -21,10 +22,11 @@ const Textarea: FC<TextareaProps> = ({
   onChange,
   rows = 4,
   disabled = false,
-  required = true,
+  required = false,
   className,
   error,
   isError,
+  hint,
   ...props
 }) => (
   <div className={clsx(styles.textareaContainer, className)}>
@@ -45,6 +47,7 @@ const Textarea: FC<TextareaProps> = ({
       {...props}
     />
     {error && <span className={styles.error}>{error}</span>}
+    {hint && <span className={clsx('hint')}>{hint}</span>}
   </div>
 )
 

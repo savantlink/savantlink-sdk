@@ -15,21 +15,17 @@ interface FileUploadProps {
 const MIME_TYPES = ['text/csv']
 const EXTENSIONS = ['.csv']
 
-const CSVFileUpload: FC<FileUploadProps> = ({
-  onFile,
-  disabled = false,
-  maxSize = 5 * 1024 * 1024,
-}) => {
+const CSVFileUpload: FC<FileUploadProps> = ({ onFile, disabled = false, maxSize = 5 * 1024 * 1024 }) => {
   const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const formattedMaxSize = maxSize / 1024 / 1024
+
   const validateFile = useCallback(
     (file: File): boolean => {
-      const isCSV =
-        MIME_TYPES.includes(file.type) ||
-        EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext))
+      const isCSV = MIME_TYPES.includes(file.type) || EXTENSIONS.some((ext) => file.name.toLowerCase().endsWith(ext))
 
       if (!isCSV) {
         setError('Only CSV files are allowed')
@@ -37,14 +33,14 @@ const CSVFileUpload: FC<FileUploadProps> = ({
       }
 
       if (file.size > maxSize) {
-        setError(`File exceeds ${maxSize / 1024 / 1024}MB limit`)
+        setError(`File exceeds ${formattedMaxSize}MB limit`)
         return false
       }
 
       setError(null)
       return true
     },
-    [maxSize]
+    [formattedMaxSize, maxSize]
   )
 
   const handleFile = useCallback(
@@ -135,16 +131,14 @@ const CSVFileUpload: FC<FileUploadProps> = ({
             <CloudUpload />
             <Typography weight="bolder" className={styles.selectFileText}>
               <span>Click to select file </span>
-              or drag and drop .csv file here (Max. 1mb)
+              or drag and drop .csv file here (Max. {formattedMaxSize}mb)
             </Typography>
           </div>
         ) : (
           <div className={styles.filePreview}>
             <div className={styles.fileInfo}>
               <span className={styles.fileName}>{selectedFile.name}</span>
-              <span className={styles.fileSize}>
-                {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-              </span>
+              <span className={styles.fileSize}>{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</span>
             </div>
             <button
               type="button"

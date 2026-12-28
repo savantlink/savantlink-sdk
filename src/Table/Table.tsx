@@ -1,9 +1,11 @@
 import { ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { clsx } from 'clsx'
-import { ChevronLeft, ChevronRight, Database as DataIcon } from 'lucide-react'
+import { ChevronLeft, ChevronRight, DatabaseX as DataIcon } from 'lucide-react'
 
 import styles from './Table.module.scss'
+
+import Typography from '@/Typography'
 
 interface ColumnProps<T> {
   key: string
@@ -13,6 +15,8 @@ interface ColumnProps<T> {
 }
 
 type TableRowKey = string | number
+
+const INTERACTIVE_SELECTOR = 'a[href], button, input, select, textarea, label, [role="button"]'
 
 interface TableRowSelection<T> {
   /** Stable, unique identity; selection survives sorting and pagination. */
@@ -40,6 +44,7 @@ interface TableProps<T> {
   onRowClick?: (row: T) => void
   stickyFirstColumn?: boolean
   rowSelection?: TableRowSelection<T>
+  hasMinHeight?: boolean
 }
 
 const Table = <T,>({
@@ -53,6 +58,7 @@ const Table = <T,>({
   onRowClick,
   stickyFirstColumn = false,
   rowSelection,
+  hasMinHeight = false,
 }: TableProps<T>) => {
   const [pageIndex, setPageIndex] = useState(0)
   const selectedKeys = new Set(rowSelection?.selectedRowKeys ?? [])
@@ -64,7 +70,7 @@ const Table = <T,>({
   const toggleAll = () => {
     if (!rowSelection) return
     const next = new Set(selectedKeys)
-    selectableKeys.forEach((key) => allSelected ? next.delete(key) : next.add(key))
+    selectableKeys.forEach((key) => (allSelected ? next.delete(key) : next.add(key)))
     rowSelection.onChange([...next])
   }
   const selectAllCheckbox = () => (
@@ -74,7 +80,9 @@ const Table = <T,>({
       aria-label="Select all rows on this page"
       checked={allSelected}
       disabled={selectableKeys.length === 0}
-      ref={(input) => { if (input) input.indeterminate = someSelected && !allSelected }}
+      ref={(input) => {
+        if (input) input.indeterminate = someSelected && !allSelected
+      }}
       onChange={toggleAll}
     />
   )
@@ -106,9 +114,9 @@ const Table = <T,>({
   if (data.length === 0) {
     return (
       <div className={clsx(styles.emptyState, className)}>
-        <DataIcon className={styles.emptyStateIcon} />
-        <h3 className={styles.emptyStateTitle}>{title}</h3>
-        <p className={styles.emptyStateDescription}>{description}</p>
+        <DataIcon size={40} className={styles.emptyStateIcon} />
+        <Typography variant="h5" className={styles.emptyStateTitle}>{title}</Typography>
+        <Typography className={styles.emptyStateDescription}>{description}</Typography>
         {cTA && <div className={styles.emptyStateCta}>{cTA}</div>}
       </div>
     )
@@ -116,15 +124,23 @@ const Table = <T,>({
 
   return (
     <div
-      className={clsx(styles.tableWrapper, { [styles.withSelection]: rowSelection }, className)}
+      className={clsx(
+        styles.tableWrapper,
+        { [styles.withSelection]: rowSelection, [styles.minHeight]: hasMinHeight },
+        className
+      )}
       role="region"
       aria-label="Scrollable table"
       tabIndex={0}
     >
-      <table
-        className={styles.table}
-        style={{ minWidth: Math.max(600, visible.length * 140) }}
-      >
+      {rowSelection && (
+        <div className={styles.selectionToolbar}>
+          {selectAllCheckbox()}
+          <Typography aria-live="polite">{selectedKeys.size} selected</Typography>
+          {rowSelection.renderActions?.([...selectedKeys])}
+        </div>
+      )}
+      <table className={styles.table} style={{ minWidth: Math.max(600, visible.length * 140) }}>
         <thead>
           <tr>
             {rowSelection && <th className={styles.selectionCell}>{selectAllCheckbox()}</th>}
@@ -166,9 +182,19 @@ const Table = <T,>({
               className={clsx({ [styles.clickableRow]: onRowClick })}
               tabIndex={onRowClick ? 0 : undefined}
               role={onRowClick ? 'button' : undefined}
-              onClick={() => onRowClick?.(row)}
+              onClick={(event) => {
+                // A link or control inside the row handles its own click; also opening the row would
+                // navigate twice and leave a duplicate history entry.
+                const control = (event.target as Element).closest(INTERACTIVE_SELECTOR)
+                if (control && control !== event.currentTarget) return
+                onRowClick?.(row)
+              }}
               onKeyDown={(event) => {
-                if (event.target === event.currentTarget && onRowClick && (event.key === 'Enter' || event.key === ' ')) {
+                if (
+                  event.target === event.currentTarget &&
+                  onRowClick &&
+                  (event.key === 'Enter' || event.key === ' ')
+                ) {
                   event.preventDefault()
                   onRowClick(row)
                 }
@@ -208,13 +234,6 @@ const Table = <T,>({
           ))}
         </tbody>
       </table>
-      {rowSelection && (
-        <div className={styles.selectionToolbar}>
-          {selectAllCheckbox()}
-          <span aria-live="polite">{selectedKeys.size} selected</span>
-          {rowSelection.renderActions?.([...selectedKeys])}
-        </div>
-      )}
     </div>
   )
 }

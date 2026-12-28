@@ -20,7 +20,7 @@
 
   .countryCode {
     max-width: 100px;
-    font-size: var(--span);
+    font-size: var(--p);
     color: var(--color-primary-dark);
     cursor: pointer;
     background-color: var(--color-light);
@@ -32,16 +32,12 @@
       border: none;
       outline: none;
     }
-
-    @include media-breakpoint-up(md) {
-      font-size: var(--p);
-    }
   }
 
   .input {
     flex: 1;
     padding-left: 10px;
-    font-size: var(--span);
+    font-size: var(--p);
     border: none;
     outline: none;
     transition: border-color .3s ease;
@@ -49,10 +45,6 @@
     &:focus {
       border: none;
       outline: none;
-    }
-
-    @include media-breakpoint-up(md) {
-      font-size: var(--p);
     }
   }
 

@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 
 import styles from './Drawer.module.scss'
 
+import AppIcon from '@/AppIcon'
 import useScrollLock from '@/hooks/use-scroll-lock'
 
 interface DrawerProps {
@@ -45,8 +46,8 @@ const Drawer: FC<DrawerProps> = ({
       <div className={clsx(styles.drawerContent, className)} onClick={(e) => e.stopPropagation()}>
         {children}
         {showDefaultClose && (
-          <button className={styles.drawerClose} onClick={onClose}>
-            &times;
+          <button type="button" className={styles.drawerClose} onClick={onClose} aria-label="Close drawer">
+            <AppIcon name="close" size={24} />
           </button>
         )}
       </div>

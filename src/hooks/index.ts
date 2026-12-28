@@ -1,3 +1,5 @@
+export { default as useSound } from './use-sound'
+
 export { usePagination, ELLIPSIS } from './use-pagination'
 export { DEFAULT_IDLE_TIMEOUT_MS, useIdleTimeout, useInactivityLogout } from './use-idle-timeout'
 export type { UseIdleTimeoutOptions } from './use-idle-timeout'

@@ -1,19 +1,22 @@
 /* eslint-disable import/no-named-as-default */
-import { FC, KeyboardEvent, ReactNode, useEffect, useRef, useState } from 'react'
+import { FC, KeyboardEvent, ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 import { clsx } from 'clsx'
-import { ChevronDown, X as Close } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
+import { createPortal } from 'react-dom'
 
 import styles from './Select.module.scss'
 
-type SelectOptions = string | number | string[] | null
+import useAnchoredPosition from '@/hooks/use-anchored-position'
+
+type SelectOptions = string | number | null
 
 interface SelectProps {
+  'aria-label'?: string
   label?: string | ReactNode
   options: { label: string | number; value: string | number }[]
   onChange: (selectedValue: SelectOptions) => void
   placeholder?: string
-  multiple?: boolean
   value?: SelectOptions
   required?: boolean
   className?: string
@@ -25,6 +28,8 @@ interface SelectProps {
   searchPlaceholder?: string
   noOptionsMessage?: string
   onSearch?: (query: string) => void
+  /** Set to false when `onSearch` searches on the server: the options are then shown as given, not re-filtered by label. */
+  filterOptions?: boolean
   leadingIcon?: ReactNode
 }
 
@@ -32,7 +37,6 @@ const Select: FC<SelectProps> = ({
   label,
   options,
   placeholder = 'Select an option',
-  multiple = false,
   value,
   onChange,
   required = false,
@@ -45,23 +49,38 @@ const Select: FC<SelectProps> = ({
   searchPlaceholder = 'Search options',
   noOptionsMessage = 'No options found',
   onSearch,
+  filterOptions = true,
   leadingIcon,
+  'aria-label': ariaLabel,
 }) => {
+  const id = useId()
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [focusedIndex, setFocusedIndex] = useState<number>(-1)
   const [searchQuery, setSearchQuery] = useState('')
   const selectRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const isListOpen = isOpen && !disabled && !readOnly
+  const panelPosition = useAnchoredPosition(isListOpen, triggerRef, panelRef, { gap: 6, maxHeight: 240 })
+  // The list is portaled, so "inside the select" covers both the field and the list
+  const isInside = (node: EventTarget | null) =>
+    !!node && (!!selectRef.current?.contains(node as Node) || !!panelRef.current?.contains(node as Node))
 
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (selectRef.current && !selectRef.current.contains(event.target as Node)) {
+      if (!isInside(event.target)) {
         setIsOpen(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  // Focus the search once the panel ref is attached; autoFocus runs before it, so the trigger's blur would close the list
+  useEffect(() => {
+    if (isListOpen && searchable) panelRef.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus()
+  }, [isListOpen, searchable])
 
   // Reset focus when dropdown closes
   useEffect(() => {
@@ -71,55 +90,48 @@ const Select: FC<SelectProps> = ({
     }
   }, [isOpen])
 
-  const filteredOptions = searchable
-    ? options.filter((option) => String(option.label).toLowerCase().includes(searchQuery.trim().toLowerCase()))
-    : options
+  const filteredOptions =
+    searchable && filterOptions
+      ? options.filter((option) => String(option.label).toLowerCase().includes(searchQuery.trim().toLowerCase()))
+      : options
 
-  const handleSelect = (selectedValue: string) => {
+  useEffect(() => {
+    if (isOpen && focusedIndex >= 0)
+      document.getElementById(`${id}-option-${focusedIndex}`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [focusedIndex, isOpen, id])
+
+  const handleSelect = (selectedValue: string | number) => {
     if (disabled || readOnly) return
-    if (multiple) {
-      const currentValues = Array.isArray(value) ? value : []
-      const newValues = currentValues.includes(selectedValue)
-        ? currentValues.filter((val) => val !== selectedValue)
-        : [...currentValues, selectedValue]
-      onChange(newValues.length > 0 ? newValues : null)
-    } else {
-      onChange(selectedValue)
-      setIsOpen(false)
-    }
+    onChange(selectedValue)
+    setIsOpen(false)
+    triggerRef.current?.focus()
   }
 
-  const removeSelected = (selectedValue: string, e: { stopPropagation: () => void }) => {
-    e.stopPropagation()
-    if (disabled || readOnly) return
-    if (multiple && Array.isArray(value)) {
-      const newValues = value.filter((val) => val !== selectedValue)
-      onChange(newValues.length > 0 ? newValues : null)
-    }
-  }
-
-  const clearSelected = (e: { stopPropagation: () => void }) => {
-    e.stopPropagation()
-    if (disabled || readOnly) return
-    onChange(null)
-  }
-
-  const isSelected = (optionValue: string | number) => {
-    if (multiple) return Array.isArray(value) && value.includes(optionValue as unknown as string)
-    return value === optionValue
-  }
+  const isSelected = (optionValue: string | number) => value === optionValue
+  const selectedOption = options.find((option) => isSelected(option.value))
+  const hasSelection = !!selectedOption || (value !== null && value !== undefined && value !== '')
 
   // Keyboard navigation
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (disabled || readOnly) return
     switch (e.key) {
       case 'Enter':
       case ' ':
         e.preventDefault()
-        setIsOpen(!isOpen)
+        if (isOpen && filteredOptions[focusedIndex]) handleSelect(filteredOptions[focusedIndex].value)
+        else setIsOpen(!isOpen)
         break
       case 'Escape':
+        e.preventDefault()
         setIsOpen(false)
+        triggerRef.current?.focus()
+        break
+      case 'Tab':
+        // Tabbing from the portaled search would leave the page order, so continue from the trigger instead
+        if (isOpen) {
+          setIsOpen(false)
+          if (e.currentTarget !== triggerRef.current) triggerRef.current?.focus()
+        }
         break
       case 'ArrowDown':
         e.preventDefault()
@@ -143,54 +155,42 @@ const Select: FC<SelectProps> = ({
         [styles.selectDisabled]: disabled,
         [styles.selectReadOnly]: readOnly,
       })}
+      onBlur={(event) => {
+        if (!isInside(event.relatedTarget)) setIsOpen(false)
+      }}
       ref={selectRef}
     >
       {label && (
-        <label className={styles.label}>
+        <label id={`${id}-label`} htmlFor={`${id}-trigger`} className={styles.label}>
           {label}
           {required && <span className="asterick">*</span>}
         </label>
       )}
-      <div
-        className={clsx(styles.selectTrigger, styles[`select__${multiple ? 'multiple' : 'single'}`], {
+      <button
+        type="button"
+        disabled={disabled}
+        className={clsx(styles.selectTrigger, styles.select__single, {
           [styles.selectError]: isError,
         })}
+        id={`${id}-trigger`}
+        ref={triggerRef}
         onClick={() => !disabled && !readOnly && setIsOpen(!isOpen)}
         tabIndex={disabled || readOnly ? -1 : 0}
         role="combobox"
+        aria-label={ariaLabel || (!label ? placeholder : undefined)}
+        aria-labelledby={label ? `${id}-label` : undefined}
+        aria-disabled={disabled || readOnly}
+        aria-controls={isOpen ? `${id}-list` : undefined}
+        aria-activedescendant={isOpen && focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-invalid={isError}
-        aria-describedby={isError ? 'error-message' : undefined}
+        aria-describedby={isError ? `${id}-error` : undefined}
         onKeyDown={handleKeyDown}
       >
-        {!multiple && leadingIcon && <span className={styles.leadingIcon}>{leadingIcon}</span>}
-        {multiple && Array.isArray(value) && value.length > 0 ? (
-          <div className={styles.multipleWrapper}>
-            <div className={styles.selectTags}>
-              {value.map((val) => (
-                <div key={val} className={styles.selectTag}>
-                  {options.find((opt) => opt.value === val)?.label}
-                  {!disabled && !readOnly && (
-                    <span
-                      className={styles.selectTagRemove}
-                      onClick={(e) => removeSelected(val, e)}
-                      aria-label={`Remove ${val}`}
-                    >
-                      <Close />
-                    </span>
-                  )}
-                </div>
-              ))}
-            </div>
-            {!disabled && !readOnly && (
-              <div className={styles.selectClearAll} onClick={clearSelected} aria-label="Clear all">
-                <Close />
-              </div>
-            )}
-          </div>
-        ) : !multiple && value ? (
-          <div className={styles.singleValue}>{options.find((opt) => opt.value === value)?.label}</div>
+        {leadingIcon && <span className={styles.leadingIcon}>{leadingIcon}</span>}
+        {hasSelection ? (
+          <span className={styles.singleValue}>{selectedOption?.label ?? value}</span>
         ) : (
           <span className={styles.placeholder}>{placeholder}</span>
         )}
@@ -199,47 +199,67 @@ const Select: FC<SelectProps> = ({
             <ChevronDown className={isOpen ? styles.chevron__open : ''} />
           </span>
         )}
-      </div>
-      {isOpen && !disabled && !readOnly && (
-        <div className={styles.selectDropdown} role="listbox">
-          {searchable && (
-            <input
-              className={styles.selectSearch}
-              type="search"
-              value={searchQuery}
-              placeholder={searchPlaceholder}
-              aria-label={searchPlaceholder}
-              autoFocus
-              onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => event.stopPropagation()}
-              onChange={(event) => {
-                const query = event.target.value
-                setSearchQuery(query)
-                onSearch?.(query)
-                setFocusedIndex(-1)
-              }}
-            />
-          )}
-          {filteredOptions.map((option, index) => (
+      </button>
+      {isListOpen &&
+        createPortal(
+          <div
+            ref={panelRef}
+            className={styles.selectDropdown}
+            style={panelPosition}
+            onBlur={(event) => {
+              if (!isInside(event.relatedTarget)) setIsOpen(false)
+            }}
+          >
+            {searchable && (
+              <input
+                className={styles.selectSearch}
+                type="search"
+                value={searchQuery}
+                placeholder={searchPlaceholder}
+                aria-label={searchPlaceholder}
+                aria-controls={`${id}-list`}
+                aria-activedescendant={focusedIndex >= 0 ? `${id}-option-${focusedIndex}` : undefined}
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => {
+                  if (event.key !== ' ') handleKeyDown(event)
+                }}
+                onChange={(event) => {
+                  const query = event.target.value
+                  setSearchQuery(query)
+                  onSearch?.(query)
+                  setFocusedIndex(-1)
+                }}
+              />
+            )}
             <div
-              key={option.value}
-              className={clsx(styles.selectOption, {
-                [styles.selectOptionSelected]: isSelected(option.value),
-                [styles.selectOptionFocused]: index === focusedIndex,
-              })}
-              onClick={() => handleSelect(option.value as unknown as string)}
-              role="option"
-              aria-selected={isSelected(option.value)}
-              tabIndex={0}
+              role="listbox"
+              id={`${id}-list`}
+              aria-label={ariaLabel || (typeof label === 'string' ? label : placeholder)}
             >
-              {option.label}
+              {filteredOptions.map((option, index) => (
+                <div
+                  id={`${id}-option-${index}`}
+                  key={option.value}
+                  className={clsx(styles.selectOption, {
+                    [styles.selectOptionSelected]: isSelected(option.value),
+                    [styles.selectOptionFocused]: index === focusedIndex,
+                  })}
+                  onClick={() => handleSelect(option.value)}
+                  role="option"
+                  aria-selected={isSelected(option.value)}
+                  tabIndex={-1}
+                  onMouseDown={(event) => event.preventDefault()}
+                >
+                  {option.label}
+                </div>
+              ))}
             </div>
-          ))}
-          {filteredOptions.length === 0 && <div className={styles.selectEmpty}>{noOptionsMessage}</div>}
-        </div>
-      )}
-      {isError && !isOpen && (
-        <span id="error-message" className="error">
+            {filteredOptions.length === 0 && <div className={styles.selectEmpty}>{noOptionsMessage}</div>}
+          </div>,
+          document.body
+        )}
+      {isError && (
+        <span id={`${id}-error`} className="error">
           {errorMessage}
         </span>
       )}
